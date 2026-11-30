@@ -21,8 +21,8 @@
 
   var Studia = global.Studia = global.Studia || {};
 
-  var SUPABASE_URL = 'https://naiedtswuyrlcxorztlo.supabase.co';
-  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5haWVkdHN3dXlybGN4b3J6dGxvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NjgyMjUsImV4cCI6MjEwOTU0NDIyNX0.i_6dp7HpYC_AWuCAM8etKznsJkP1vxQVKtH-c8KwdIA';
+  var SUPABASE_URL = Studia.config.SUPABASE_URL;
+  var SUPABASE_ANON_KEY = Studia.config.SUPABASE_ANON_KEY;
 
   var LUNA_FUNCTION = SUPABASE_URL + '/functions/v1/luna-chat';
 
