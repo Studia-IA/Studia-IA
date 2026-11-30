@@ -10,10 +10,10 @@
   var U = Studia.utils, store = Studia.store, ui = Studia.ui;
 
   var HOUR_H = 56;          // px por hora
-  var DEFAULT_START_H = 8;
-  var DEFAULT_END_H = 21;
-  var WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-  var COLORS = ['var(--brand-500)', 'var(--mint-500)', 'var(--amber-500)', 'var(--rose-500)', 'var(--sky-500)', 'var(--violet-500)'];
+  var DAY_H = 24;           // el horario no pasa de medianoche
+  var DEFAULT_START_H = 8;  // primera hora si no hay clases
+  var DEFAULT_END_H = 21;   // última hora si no hay clases
+  var MIN_SPAN_H = 6;       // tramo mínimo para que la rejilla se lea entera
 
   var view = { showWeekend: false, selectedDay: null, hiddenSubjects: {} };
 
@@ -27,16 +27,30 @@
     return store.get().timetable.filter(function (c) { return !view.hiddenSubjects[c.subjectId]; });
   }
 
-  /* Rango de horas visible: de la clase más temprana a la más tarde,
-     con mínimo el tramo por defecto (8:00–21:00). */
+  /* Rango de horas visible: la rejilla empieza SIEMPRE en la hora de la
+     primera clase de la semana y termina en la hora en que acaba la última.
+     Si el tramo queda muy corto (una clase suelta de una hora) se alarga hasta
+     MIN_SPAN_H horas, primero por abajo y, si no caben ahí, por arriba (tope:
+     las 24:00). El rango no depende de los filtros, así la rejilla no salta al
+     ocultar asignaturas. Sin horario se muestran las 8:00–21:00, por dar
+     contexto. */
   function visibleHoursRange() {
-    var startH = DEFAULT_START_H, endH = DEFAULT_END_H;
+    var first = NaN, last = NaN;
     store.get().timetable.forEach(function (c) {
       var s = U.timeToMinutes(c.start), e = U.timeToMinutes(c.end);
-      if (!isNaN(s)) startH = Math.min(startH, Math.floor(s / 60));
-      if (!isNaN(e)) endH = Math.max(endH, Math.ceil(e / 60));
+      if (!isNaN(s)) first = isNaN(first) ? s : Math.min(first, s);
+      if (!isNaN(e)) last = isNaN(last) ? e : Math.max(last, e);
     });
-    if (endH <= startH) endH = startH + 1;
+    if (isNaN(first)) return { startH: DEFAULT_START_H, endH: DEFAULT_END_H };
+
+    var lo = Math.max(0, Math.floor(first / 60));                       // primera clase
+    var hi = Math.min(DAY_H, Math.max(Math.ceil(last / 60), lo + 1));    // última clase
+    var startH = lo, endH = hi;
+    if (hi - lo < MIN_SPAN_H) {
+      var below = Math.max(0, Math.min(lo, MIN_SPAN_H - (hi - lo)));    // horas que caben por abajo
+      startH -= below;
+      endH = Math.min(DAY_H, Math.max(hi, startH + MIN_SPAN_H));
+    }
     return { startH: startH, endH: endH };
   }
 
@@ -232,23 +246,29 @@
 
     var body = U.h('div.tt__body', { style: { gridTemplateColumns: gridTpl } });
 
-    /* Columna de horas: cada franja de 30 min, etiqueta en hora en punto */
+    /* Columna de horas: una fila por hora (HOUR_H px) con la etiqueta arriba
+       del todo, para que cada hora se lea a la altura de su raya. Al final va
+       una fila muda: es el hueco de la última hora, que solo cierra el tramo. */
     var hours = U.h('div.tt__hours');
-    for (var m30 = startMin; m30 < endMin; m30 += 30) {
+    for (var hh = START_H; hh < END_H; hh++) {
       hours.appendChild(U.h('div.tt__hour', {
-        style: { height: (HOUR_H / 2) + 'px' },
-        title: hourLabel(m30)
-      }, (m30 % 60 === 0 ? hourLabel(m30) : '')));
+        style: { height: HOUR_H + 'px' },
+        title: hourLabel(hh * 60)
+      }, hourLabel(hh * 60)));
     }
+    // Fila vacía al final: el hueco de la última hora, que solo cierra el tramo.
+    hours.appendChild(U.h('div.tt__hour', { style: { height: HOUR_H + 'px' } }));
     body.appendChild(hours);
 
     /* Columnas de días */
     for (var day = 0; day < days; day++) {
       (function (day) {
         var col = U.h('div.tt__col' + (day === todayIdx ? '.tt__col--today' : ''));
-        for (var q = START_H * 4; q < END_H * 4; q++) {
-          col.appendChild(U.h('div.tt__grid-line' + (q % 2 ? '.tt__grid-line--half' : ''), {
-            style: { top: ((q * 15 - startMin) / 60 * HOUR_H) + 'px' }
+        // Raya en cada media hora del tramo, salvo la primera: la superior ya
+        // es el borde de la cabecera. La última hora sí lleva su raya de cierre.
+        for (var half = START_H * 2 + 1; half <= END_H * 2; half++) {
+          col.appendChild(U.h('div.tt__grid-line' + (half % 2 ? '.tt__grid-line--half' : ''), {
+            style: { top: ((half - START_H * 2) * HOUR_H / 2) + 'px' }
           }));
         }
         col.addEventListener('click', function (ev) {
