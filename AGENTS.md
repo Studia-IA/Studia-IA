@@ -37,6 +37,11 @@ Las tareas concretas de cada uno están en **`docs/roles-y-tareas.md`** y el
 **tablero de 2 semanas** está en `docs/roadmap.md`. Léelos completos al empezar
 y trabaja solo en tu parte.
 
+> ⚠️ **Este es el flujo de la demo del 14 (v0.1).** `main` está protegida: todo
+> entra por **PR revisado por otra persona**. Si eres el agente de Carles, Joan
+> o Alex y no sabes cómo funciona el flujo, lee **`docs/proceso-demo-14.md`**
+> (es un "copiar y pegar" de los comandos).
+
 Antes de tocar nada, lee también **`docs/notas-revision.md`** y busca tu
 nombre: ahí están las correcciones y sugerencias pendientes de la última
 revisión. Si tu sección está vacía, no hay nada pendiente.

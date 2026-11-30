@@ -147,6 +147,9 @@ Esto está apuntado en `docs/roadmap.md` para el **sprint siguiente**, pero **no
 
 ## 5) Cómo debe trabajar el agente de cada uno
 
+**Si eres el agente de Carles, Joan o Alex:** **lee `docs/proceso-demo-14.md`**
+antes de tocar nada. Ahí están los comandos exactos, las reglas y un ejemplo.
+
 Cuando el agente abra el repo, **leed esta sección entera antes de nada**:
 
 1. **Identifica tu rol** (Héctor, Carles, Joan o Alex).
