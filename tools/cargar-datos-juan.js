@@ -128,4 +128,103 @@
     marca: MARCA,
     plan: plan
   };
+
+  /* ---------------- Botón en el popover de perfil ----------------
+     Añadimos "Cargar datos de Juan" al menú que se abre con el botón
+     de usuario (main.js → wireProfile → showProfile). No tocamos
+     main.js: interceptem els clicks del botó de perfil amb capture=true i,
+     uns instants després (tornades setTimeout 0/80/240 ms), busquem el popover
+     ja pintat per main.js per inserir el botó. Si Héctor decideix moure'l a
+     Ajustes en el futur, prou amb esborrar aquest bloc. */
+  var ancla = null;            /* segon botó del popover (el "Ajustes") */
+  var injectat = false;
+  var interval = null;
+  var intentos = 0;
+
+  function crearBoton() {
+    var U = Studia.utils;
+    var btn = U.h('button.btn.btn--ghost.btn--sm.btn--block', {
+      type: 'button',
+      onclick: function () { Studia.demoJuan.carregar(); }
+    }, [U.icon('sparkles'), 'Cargar datos de Juan']);
+    btn.setAttribute('data-demo-juan', '1');
+    return btn;
+  }
+
+  function botonoPresent() {
+    return document.querySelector('[data-demo-juan]') !== null;
+  }
+
+  function buscarArrelPopover() {
+    /* main.js crida ui.popover(anchor, div.col.gap-2, items): el contenidor
+       .col.gap-2 queda dins d'un .popover (que crea ui.popover si no hi era).
+       Recorrem els .col.gap-2 del document (més fiable que buscar dins del
+       .popover: estalvia el selector compost i el pseudo-classificador :not). */
+    var cols = document.querySelectorAll('.col.gap-2');
+    for (var i = 0; i < cols.length; i++) {
+      var c = cols[i];
+      if (!c.closest || !c.closest('.popover')) continue;
+      if (c.hasAttribute && c.hasAttribute('hidden')) continue;
+      if (c.children && c.children.length >= 2) return c;
+    }
+    return null;
+  }
+
+  function buscarAncla(root) {
+    if (!root) return null;
+    /* Dins del popover, el segon fill és el botó "Ajustes". */
+    var fill = root.children[1];
+    if (fill && /ajustes/i.test(fill.textContent || '')) return fill;
+    return null;
+  }
+
+  function injectar() {
+    if (injectat || botonoPresent()) { injectat = true; return; }
+    var root = buscarArrelPopover();
+    ancla = buscarAncla(root);
+    if (!ancla) return;
+    var btn = crearBoton();
+    ancla.parentNode.insertBefore(btn, ancla);
+    injectat = true;
+  }
+
+  function montar() {
+    if (injectat) return;
+    /* En comptes d'un MutationObserver (poc fiable quan el node objectiu es
+       pinta dins d'un altre que ja existeix) o setTimeout al click (que depèn
+       d'un context que el navegador encara no té), fem un polling lleuger: cada
+       40 ms mirem si hi ha un .col.gap-2 dins d'un .popover, i si el trobem,
+       hi injegtem el botó. Quan el popover es tanca i es torna a obrir, el
+       botó es manté; si algun dia desapareix del DOM, el polling el torna a
+       ficar. L'única sortida clara és desmuntar(), que deixa el DOM net. */
+    interval = setInterval(injectar, 40);
+    /* Primer intent immediat, per si el popover ja existeix. */
+    injectar();
+  }
+
+  function desmuntar() {
+    if (interval) { clearInterval(interval); interval = null; }
+    injectat = false;
+    var b = document.querySelector('[data-demo-juan]');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  }
+
+  function esperarStudia(callback) {
+    if (global.Studia && Studia.utils && Studia.utils.h && document.getElementById('btnProfile')) { callback(); return; }
+    if (intentos++ > 25) return;            /* ~5 s màxim d'espera */
+    setTimeout(function () { esperarStudia(callback); }, 200);
+  }
+
+  esperarStudia(montar);
+
+  global.Studia = global.Studia || {};
+  global.Studia.demoJuan = {
+    carregar: carregar,
+    quitar: quitar,
+    etiquetas: etiquetas,
+    marca: MARCA,
+    plan: plan,
+    montar: montar,
+    desmuntar: desmuntar
+  };
 })(window);
