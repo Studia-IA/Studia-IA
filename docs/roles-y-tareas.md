@@ -1,121 +1,171 @@
-# Reparto de trabajo · Studia-IA
+# Roles y tareas · Studia-IA
 
-**Actualizado:** 2026-10-26 (tras el commit `Web Base`).
+**Actualizado:** 30/11/2026 (v0.1 · demo del 14 dic)
 
-## Cómo leer este documento
-
-Este repo está organizado por **ramas** y **Pull Requests**. Cada miembro del
-grupo tiene asignados unos módulos de `assets/js/modules/` para evitar
-conflictos. Las directrices de `core/` están protegidas: **nadie toca el núcleo
-sin hablarlo antes con el coordinador**.
-
-El objetivo es que al abrir una Issue o una PR, el agente de IA sepa **de
-inmediato qué tiene que hacer cada rol** y no se desvíe a tocar cosas de otro.
+> ⚠️ **Este es el reparto de la demo del 14.** La v0.1 prioriza el recorrido de
+> la demo (4 pasos) y los huecos de rúbrica, **no** el refactor del código ni
+> las funciones nuevas (copiloto, RAG, etc. están en `docs/roadmap.md`).
 
 ---
 
-## 1) Reparto actual
+## 1) Qué ha cambiado
 
-### Héctor · Coordinador / Publicación & IA
-- **Rama:** `hector`
-- **Módulos asignados:** `main.js`, `index.html`, `ai.js`, `dashboard.js`
-- **Objetivo actual:** dejar la web publicada y con todas las vistas visibles
-  (Premium por defecto para los creadores).
-- **Tareas concretas:**
-  1. Subir la web a un hosting gratuito con el `.zip` generado:
-     `/home/hecpiqbel/studia-ia-web.zip` → Netlify Drop o Cloudflare Pages.
-  2. Hacer que la app arranque **siempre en modo Premium** (perfil `premium` por
-     defecto) para que se vean todas las funciones sin login.
-  3. Crear `.gitignore` básico (sistema operativo, logs).
-  4. Revisar y mergear las PRs de los demás.
-  5. Crear Issues de seguimiento y vigilar que `node tools/check.js` siempre
-     pase.
-
-### Carles · Agenda & Horario
-- **Rama:** `carles`
-- **Módulos asignados:** `calendar.js`, `schedule.js`
-- **Objetivo actual:** pulir calendario y horario, sobre todo en móvil.
-- **Tareas concretas:**
-  1. Añadir **estados vacíos** con acción en `calendar.js` (por ejemplo:
-     "No hay eventos esta semana. Añadir evento").
-  2. Añadir estados vacíos en `schedule.js` cuando no haya clases programadas.
-  3. Probar en móvil: calendario a 360/390 px y que el scroll horizontal del
-     horario siga funcionando con la columna de horas fija.
-  4. Revisar la creación/edición de eventos (tipo, fecha, festivos).
-
-### Joan · Estudio & Progreso
-- **Rama:** `joan`
-- **Módulos asignados:** `study.js`, `progress.js`
-- **Objetivo actual:** que el pomodoro sea fiable y el progreso se vea claro.
-- **Tareas concretas:**
-  1. Probar el pomodoro a fondo: arrancar, recargar página, cerrar pestaña,
-     volver, pausar y resetear. (Ya se guarda, pero hay que confirmarlo a mano.)
-  2. Revisar `progress.js`: mapa de calor, gráfico diario, horas por asignatura,
-     racha y recompensas/hitos.
-  3. Que se vean bien los estados con **0 sesiones** y con muchas sesiones.
-  4. Revisar que el `dashboard.js` de Héctor coja bien racha/nivel/XP.
-
-### Alex · Organización + Comunidad + Premium
-- **Rama:** `alex`
-- **Módulos asignados:** `tasks.js`, `subjects.js`, `social.js`, `premium.js`
-- **Objetivo actual:** dejar el bloque de "gestión y comunidad" listo para
-  presentarlo.
-- **Tareas concretas:**
-  1. `tasks.js`: filtros por estado/prioridad/asignatura y marcar vencidas.
-  2. `subjects.js`: asignaturas y apuntes (enlaces y ficheros ficticios).
-  3. `social.js`: foro, me gusta y respuestas.
-  4. `premium.js`: dejar claro que ahora mismo es **acceso completo** para los
-     creadores, no "activar premium".
+- **Carles** (antes: calendar + schedule) → **ahora:** tareas + calendario + horario. Se queda con el paso 2 del recorrido (crear tarea/examen), que es donde está el músculo de la app.
+- **Joan** (sin cambios): pomodoro + progreso → paso 4 del recorrido.
+- **Alex** (antes: tasks/subjects/social/premium) → **ahora:** entrega, UI, tests y documentación de la rúbrica. Su pieza es la que más **nota** aporta.
+- **Héctor:** sigue con core (`index.html`, `main.js`, `core/`, `ai.js`, `dashboard.js`) + Supabase + arquitectura.
 
 ---
 
-## 2) Cómo debe trabajar el agente de IA
+## 2) Reparto actual · Rol → Módulos → Objetivo de rúbrica → Pieza en la demo
 
-Cuando un miembro del grupo entre en el repo con su agente de IA y busque
-"qué tengo que hacer yo", el agente debe:
+### 🧑‍💻 Héctor · Coordinación, núcleo, Supabase y Luna
 
-1. **Identificar su rol** cuando la persona diga su nombre (Héctor, Carles,
-   Joan o Alex) usando la tabla de arriba.
-2. **Solo trabajar dentro de los módulos asignados** a ese rol.
-3. Si necesita un cambio en `core/` (router, store, db, ui, utils) o en otro
-   módulo, **debe abrir una Issue** para el coordinador en lugar de tocarlo.
-4. Antes de proponer un commit, ejecutar `node tools/check.js`. Si falla, no
-   se puede subir.
-5. Al terminar la tarea, preparar un commit claro (no "Web Base") con
-   `feat:` o `fix:` y explicar qué se ha hecho en el commit/PR.
+**Rama:** `hector`
 
----
+**Módulos:** `index.html`, `assets/js/main.js`, `assets/js/core/*`, `assets/js/modules/ai.js`, `assets/js/modules/dashboard.js`, `supabase/`, `sql/`.
 
-## 3) Reglas de trabajo
+**Objetivo en la rúbrica:**
+- **Demo en vivo (25):** pasos 1 y 3 del recorrido (login + Luna proactiva).
+- **Base técnica (15):** `.env.example`, `config.js`, `arquitectura.md`, proteger `main`.
+- **Tu parte (20):** PR de arquitectura + Supabase, explicar la anon key pública y el RLS.
 
-- **No tocar `store.js`, `db.js`, `router.js`, `ui.js`, `utils.js`** salvo que
-  lo indique el coordinador. Acabamos de dejar una base estable con
-  `Web Base`, no la rompamos sin motivo.
-- **No subir directo a `main`.** Siempre desde una rama con Pull Request.
-- **Ejecutar `node tools/check.js` antes de cada push.** Si algo falla, se
-  arregla antes. Si se toca el núcleo, abrir también `tests.html`.
-- **Mensajes de commit útiles:** `feat(calendar): estado vacío cuando no hay eventos` o
-  `fix(study): el pomodoro no se recuperaba al recargar`.
-- **Si tenéis una duda de arquitectura, preguntad al coordinador** antes de
-  implementar algo raro.
+**Tareas de la v0.1 (issues):**
+
+| Issue | Qué hace | Revisa |
+|---|---|---|
+| **P1** | Paso 1 del recorrido: panel con racha y objetivo, que se vea vivo | Alex |
+| **P3** | Luna proactiva con datos de Juan (su examen, sus tareas, su racha) | Joan |
+| **D3** | `docs/arquitectura.md`: flujo real frontend → Supabase → Edge Function → Netlify | Alex |
+| **D5** | `.env.example` + `assets/js/config.js` (URL + anon key comentadas, sin clave real) | Alex |
+| **C1** | Proteger `main` (PR + 1 revisión + CI) | Alex |
+
+**Para su defensa:** "Seguridad no es esconder la anon key (es pública); está en RLS: solo ves tus filas. La clave real de Groq vive en Secrets, y la Edge Function valida tu JWT antes de llamar a Groq."
 
 ---
 
-## 4) Flujo de trabajo (cada miembro)
+### 🧑‍💻 Carles · Tareas, eventos y calendario
 
-1. `git checkout main && git pull origin main`
-2. `git checkout <tu-nombre>` (la rama ya existe: `hector`, `carles`, `joan` o `alex`)
-3. Trabajar **solo** en tus módulos asignados.
-4. `node tools/check.js` → que dé verde.
-5. `git add .` → `git commit -m "..."` → `git push -u origin ...`
-6. Abrir **Pull Request** hacia `main`.
-7. Coordinador revisa y mergea.
+**Rama:** `carles`
+
+**Módulos:** `assets/js/modules/tasks.js`, `assets/js/modules/calendar.js`, `assets/js/modules/schedule.js`.
+
+**Objetivo en la rúbrica:**
+- **Demo en vivo (25):** paso 2 del recorrido → crear tarea + examen, **que se guarde de verdad** (recarga y sigue).
+- **Base técnica (15):** datos de demo que carguen con un botón/script (Juan no está para rellenar formularios delante del profe).
+
+**Tareas de la v0.1 (issues):**
+
+| Issue | Qué hace | Revisa |
+|---|---|---|
+| **P2** | Crear tarea + examen (recorrido paso 2) funcionando de punta a punta | Alex |
+| **S1** | Botón/script "Cargar datos de Juan" (3 tareas, 2 exámenes, 1 para mañana) | Héctor |
+| **UX2** | Estados vacíos claros en tareas y calendario ("No hay nada. Crear X") | Alex |
+| **R4** | Recorte: decidir qué NO entra (Google Calendar, sync) | Héctor |
+
+**Para su defensa:** "Este módulo guarda en la tabla `state` (RLS) de Supabase: recargamos y sigue. Los datos de Juan se cargan con un script para no rellenar formularios en vivo."
 
 ---
 
-## 5) Publicación actual
+### 🧑‍💻 Joan · Estudio (pomodoro), progreso y racha
+
+**Rama:** `joan`
+
+**Módulos:** `assets/js/modules/study.js`, `assets/js/modules/progress.js`.
+
+**Objetivo en la rúbrica:**
+- **Demo en vivo (25):** paso 4 del recorrido → pomodoro que se ve terminado y **sube racha/progreso**.
+- **Validación (10):** un cliente real prueba su pieza y lo que dice, va en `docs/entrevistas/`.
+
+**Tareas de la v0.1 (issues):**
+
+| Issue | Qué hace | Revisa |
+|---|---|---|
+| **P4** | Pomodoro: arrancar, terminar y **que la racha se vea arriba** | Carles |
+| **J2** | Feedback visible al terminar pomodoro (confeti/toast) | Alex |
+| **V2** | Entrevista de validación documentada (qué hizo, dónde se atascó) | Héctor |
+| **R4** | Recorte: qué NO entra (gráficos avanzados, metas) | Héctor |
+
+**Para su defensa:** "El pomodoro se persiste en el blob `state` con RLS: si recargo la página a mitad, sigue. El `addSession` actualiza racha, XP y la estadística diaria."
+
+---
+
+### 🧑‍💻 Alex · Entrega, UI, tests y documentación
+
+**Rama:** `alex`
+
+**Módulos:** `tests/`, `.github/`, `docs/`, `README.md`, `assets/js/modules/premium.js`, `.gitignore`.
+
+**Objetivo en la rúbrica:** es **la persona que más nota mueve**:
+- **Lo prometido vs hecho (10):** `docs/demo.md` con tabla honesta.
+- **Base técnica (15):** README al día, URL de producción, cómo arrancar.
+- **Calidad (10):** **test E2E en GitHub Actions** del recorrido, plantilla de PR, comentarios reales.
+- **Validación (10):** coordinación de los 2 clientes externos.
+
+**Tareas de la v0.1 (issues):**
+
+| Issue | Qué hace | Revisa |
+|---|---|---|
+| **D1** | `docs/demo.md`: guion 4 pasos + tabla hecho/simulado/pendiente + plan B | Héctor |
+| **D2** | `docs/decisiones.md` 004: qué entra, qué se simula, qué se recorta, con fecha y motivo | Héctor |
+| **D4** | README al día: URL, cómo arrancar (local + Netlify), requisitos | Joan |
+| **C2** | Plantilla de PR con casillas (recorrido probado, check verde, móvil) | Héctor |
+| **C3** | **Test E2E del recorrido principal en GitHub Actions** (Puppeteer o Playwright) | Héctor |
+| **C4** | `netlify.toml` + documentar "publicar al fusionar" | Héctor |
+| **V1/V3** | Coordinar las 2 validaciones + README v2 refleja lo que dijeron | Equipo |
+
+**Para su defensa:** "Cada PR se revisa por otra persona con comentario real; el test E2E del recorrido (login → tarea → Luna → pomodoro → recarga) corre en CI con cada PR. Si algo roto pasa, no llega a `main`."
+
+---
+
+## 3) Misiones concretas en las 2 semanas
+
+| Día | Qué tiene que estar | Quién |
+|---|---|---|
+| **Hoy 30 nov** | Recorrido + issues + milestone + rama de cada uno creada | Todos |
+| **Jueves 3 dic** | Esqueleto del recorrido funcionando en `main` | Héctor |
+| **Semana puente** | 2 clientes probados, PRs en revisión | Alex coordina |
+| **Domingo 13 dic** | Todo lo que se enseña, en `main`, y `docs/demo.md` final | Alex |
+| **Lunes 14 dic** | Demo + defensa individual | Todos |
+
+---
+
+## 4) Qué NO entra estas 2 semanas (recorte)
+
+Esto está apuntado en `docs/roadmap.md` para el **sprint siguiente**, pero **no toca ahora**:
+
+- Refactor de `main.js` (god file).
+- Unificar la fuente del plan (`profile.plan` del blob vs `profiles.plan` de Supabase).
+- Quitar el modo demo / `seed.js`.
+- Gating real por plan (Free/Premium).
+- RAG (Luna con apuntes).
+- Calendario Google/Outlook (CalDAV/iCal).
+- Panel de administración.
+- Pagos reales (Stripe).
+
+---
+
+## 5) Cómo debe trabajar el agente de cada uno
+
+**Si eres el agente de Carles, Joan o Alex:** **lee `docs/proceso-demo-14.md`**
+antes de tocar nada. Ahí están los comandos exactos, las reglas y un ejemplo.
+
+Cuando el agente abra el repo, **leed esta sección entera antes de nada**:
+
+1. **Identifica tu rol** (Héctor, Carles, Joan o Alex).
+2. **Lee `AGENTS.md` + `docs/roadmap.md`** (las issues del milestone son las que te asignan).
+3. **Solo tocas los archivos de tu sección.** Lo de otro → Issue o PR, pero no lo toques.
+4. **Antes de proponer commit:** `node tools/check.js` verde + `tests.html` (si tocas `core/`).
+5. **Nada a `main` directo:** siempre rama → PR → otra persona revisa.
+6. **En el PR explica:** qué hace, por qué así, y **qué hizo la IA vs qué decidiste tú** (esto se pregunta el 14).
+
+---
+
+## 6) Publicación
 
 - **Repositorio:** `https://github.com/Studia-IA/Studia-IA`
-- **Ramas:** `main` (estable) + `hector`, `carles`, `joan`, `alex` (una por persona)
-- **Base local:** XAMPP → `http://localhost/htdocs_hecpiqbel/proyecto_grupo_prog/`
-- **Zip listo para publicar:** `/home/hecpiqbel/studia-ia-web.zip` (solo web, sin docs ni tests)
+- **URL de producción (la que se enseña el 14):** `https://studia-ia.netlify.app`
+- **Enlaces Netlify:** `https://app.netlify.com/projects/studia-ia` (acceso: equipo).
+- **Supabase:** `https://supabase.com/dashboard/project/naiedtswuyrlcxorztlo` (RLS + Edge Functions + Secrets).
+
+> **Nota:** compraremos dominio propio (`studia-ia.com` en **Cloudflare Registrar**, ~9 €) en la semana del 7-11 si da tiempo. **Netlify se queda** (es quien nos da la URL HTTPS + publicar al fusionar).
