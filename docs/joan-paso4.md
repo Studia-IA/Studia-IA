@@ -69,11 +69,24 @@ sobrescribe el estado.
 - [ ] Móvil: a 360/390 px el anillo y las pestañas de modo caben sin scroll
       horizontal (lo cubre `tools/arnes/mobile.test.js`, 34/34).
 
+## Límites del pomodoro en la v0.1 (alcance, no fallos)
+
+Decidido el 1 dic tras el primer ensayo:
+
+- **El foco se ajusta en minutos enteros** (1–90): no hay 2:30. Para la demo
+  basta con 1 min. Un formato `mm:ss` requeriría cambiar el units del `store`
+  (cosas de Héctor) sin beneficio para el recorrido; queda para después.
+- **La sesión solo se registra al completar el pomodoro**: si reseteas o
+  cambias de modo a mitad, el tiempo transcurrido **no cuenta** (0 min). Es
+  un comportamiento deliberado: el pomodoro promete ciclos cerrados, no un
+  cronómetro. Queda anotado como mejora futura (registrar el tiempo real
+  abandonado ≥ 1 min) para el sprint siguiente.
+
 ## Registro de ensayos
 
 | Fecha | Tiempo real del bloque | Qué ha fallado / ajustado |
 |---|---|---|
-| _(pendiente del 1er ensayo)_ | | |
+| 1 dic 2026 | ~90 s | Ensayo completado: todo funciona. Detectados dos límites de alcance (minutos enteros, tiempo abandonado no cuenta) → ver sección "Límites". Anotar el tiempo exacto en el próximo ensayo. |
 
 ## Plan B (propio del paso 4)
 
