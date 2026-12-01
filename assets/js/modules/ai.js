@@ -645,6 +645,12 @@
     engineName: function () { return engine.name; },
     setEngine: function (next) { engine = next || localEngine; return engine; },
     ask: function (text, opts) { return engine.ask(text, buildContext(), opts); },
+    /** Pregunta a Luna desde fuera del chat (ej. el panel proactivo).
+        Navega a la vista, si hace falta, y lanza el mensaje. */
+    askNow: function (text) {
+      if (Studia.router.current() !== 'ai') Studia.router.go('ai');
+      setTimeout(function () { send(String(text || '').trim()); }, 150);
+    },
     localEngine: localEngine,
   };
 
