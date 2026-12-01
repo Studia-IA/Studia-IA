@@ -14,3 +14,32 @@ jobs:
           node-version: '20'
       - name: Comprobaciones del proyecto
         run: node tools/check.js
+
+  e2e-mvp:
+    name: Recorrido E2E del MVP (servicios simulados)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Comprobar Chrome instalado en el runner
+        run: google-chrome --version
+      - name: Preparar copia aislada de la app
+        run: node tools/arnes/harness.js --full-app
+      - name: Ejecutar recorrido E2E en Chrome
+        env:
+          CHROME: /usr/bin/google-chrome
+          ARNES_BASE: http://127.0.0.1:8199/index.html
+        run: |
+          set -eu
+          ARNES_ROOT=/tmp/opencode/arnes/www node tools/arnes/serve.js 8199 >/tmp/studia-e2e-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 50); do
+            if curl --fail --silent http://127.0.0.1:8199/index.html >/dev/null; then break; fi
+            sleep 0.2
+          done
+          curl --fail --silent http://127.0.0.1:8199/index.html >/dev/null
+          node tools/arnes/mvp.test.js
