@@ -11,19 +11,21 @@ diciembre de 2026.
 
 ## Aplicación pública
 
-- **URL configurada en la documentación del equipo:**
-  <https://studia-ia.netlify.app>
-- **Estado de verificación (1/12/2026):** la URL responde, pero muestra una
-  aplicación distinta («Studia.app», generador de quizzes con Claude AI), no
-  Studia-IA. Por tanto, **no se puede confirmar como URL pública funcional de
-  este proyecto** ni se debe presentar a clientes como tal hasta corregir el
-  despliegue o confirmar la URL correcta.
+- **URL pública de producción verificada:**
+  <https://studia-ai.netlify.app>.
+- **Verificación (1/12/2026):** la página devuelve la aplicación Studia-IA (shell
+  de la app con la navegación de Panel, Luna, Tareas, Asignaturas, Calendario,
+  Horario, Estudio y Progreso). Se comprobó la identidad del sitio, no el inicio
+  de sesión ni el recorrido completo autenticado.
+- **Importante:** <https://studia-ia.netlify.app> (con «ia») sirve otra aplicación,
+  «Studia.app», un generador de quizzes con Claude AI. No es el dominio de
+  producción de este proyecto.
 - Panel de gestión de Netlify (acceso del equipo):
   <https://app.netlify.com/projects/studia-ia>.
 
-Esta comprobación se incluye para evitar enviar a usuarios a un sitio ajeno. El
-equipo debe verificar la URL correcta en Netlify y actualizar este apartado y
-`docs/demo.md` antes de la demo.
+La respuesta permite identificar el sitio de producción, pero no confirma que
+Auth y el recorrido completo funcionen; hay que ensayarlos antes de la demo y
+mantener sincronizada la URL de [`docs/demo.md`](docs/demo.md).
 
 ## Funcionalidades y alcance
 
@@ -65,11 +67,14 @@ para la presentación están en [`docs/demo.md`](docs/demo.md) y
   modelo `openai/gpt-oss-20b` a través de Groq. `GROQ_API_KEY` es un secreto del
   servidor y no debe añadirse al frontend ni al repositorio.
 - **Publicación:** Netlify sirve los archivos estáticos por HTTPS; el despliegue
-  está configurado para publicarse al fusionar cambios en `main`. La URL
-  actualmente documentada requiere corrección/verificación (ver arriba).
-- **Calidad:** Git y GitHub; `node tools/check.js` y pruebas del navegador en
-  `tests.html`. En el `main` consultado no hay un workflow de GitHub Actions;
-  ejecuta el chequeo localmente antes de proponer cambios.
+  está configurado para publicarse al fusionar cambios en `main`. La URL de
+  producción identificada es `https://studia-ai.netlify.app` (verificación del
+  sitio detallada arriba).
+- **Calidad/CI:** GitHub Actions ejecuta `.github/workflows/ci.yml` en cada `push`
+  y cada `pull_request`. El workflow usa Ubuntu, hace checkout del repositorio,
+  configura Node.js 20 y ejecuta `node tools/check.js`. Ese chequeo cubre sintaxis,
+  rutas, versiones, iconos y anti-XSS; no es una prueba E2E del recorrido.
+  `tests.html` contiene pruebas adicionales que se ejecutan en el navegador.
 
 La URL de Supabase y su `anon key` son configuración pública del cliente; la
 seguridad de los datos depende de RLS. Nunca publiques `service_role`, claves de
@@ -116,7 +121,8 @@ node tools/check.js     # sintaxis, rutas, versiones, iconos y anti-XSS
 
 `tests.html` contiene pruebas en navegador de piezas del núcleo. El chequeo de
 Node no sustituye el ensayo manual del recorrido de login, tarea/examen, Luna y
-pomodoro en la instancia que se vaya a presentar.
+pomodoro en la instancia que se vaya a presentar. El workflow CI actual no
+ejecuta pruebas E2E; no se documentan como integradas.
 
 ## Responsabilidades del equipo
 
