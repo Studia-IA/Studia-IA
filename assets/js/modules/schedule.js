@@ -370,12 +370,12 @@
 
     var wrap = U.h('div.tt', { style: { '--tt-min-w': bodyMinWidth + 'px' } }, [head, body]);
 
-    function nuevoBoton(hueco) {
+    function nuevoBoton() {
       var hoy = U.dayIndex(new Date());
       var dia = (view.showWeekend || hoy <= 4) ? hoy : 0;
       var def = { day: dia, start: '09:00', end: '10:30' };
       return U.h('button.btn.btn--primary.btn--sm', {
-        onclick: function () { openForm(null, def, !!hueco); }
+        onclick: function () { openForm(null, def, false); }
       }, [U.icon('plus'), 'Clase']);
     }
 
@@ -390,7 +390,7 @@
             U.h('button', { class: view.showWeekend ? '' : 'is-active', onclick: function () { view.showWeekend = false; refresh(); } }, 'L–V'),
             U.h('button', { class: view.showWeekend ? 'is-active' : '', onclick: function () { view.showWeekend = true; refresh(); } }, 'L–D')
           ]),
-          nuevoBoton(true)
+          nuevoBoton()
         ])
       ]),
       subjectFilterBar(),
