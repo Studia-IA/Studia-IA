@@ -719,7 +719,7 @@
     return U.h('div.card', [
       U.h('h3.mb-2', 'Ajustes del temporizador'),
       U.h('div.col.gap-2', [
-        num('Foco (min)', 'work', 5, 90),
+        num('Foco (min)', 'work', 1, 90),
         num('Descanso corto (min)', 'short', 1, 30),
         num('Descanso largo (min)', 'long', 5, 60),
         num('Ciclos antes del descanso largo', 'cycle', 2, 8),

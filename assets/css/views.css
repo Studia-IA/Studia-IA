@@ -541,6 +541,21 @@
 }
 .hero__streak .icon { width: 14px; height: 14px; }
 
+/* ---------- Luna proactiva (tarjeta de aviso en el panel) ---------- */
+.nudge-card {
+  border-left: 3px solid var(--brand-500, #7c3aed);
+  background:
+    linear-gradient(90deg, rgba(124, 58, 237, .06), transparent 65%),
+    var(--surface);
+}
+.nudge-card .badge--violet {
+  background: rgba(124, 58, 237, .12);
+  color: var(--brand-700);
+  font-size: .66rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
 .hero {
   position: relative;
   overflow: hidden;

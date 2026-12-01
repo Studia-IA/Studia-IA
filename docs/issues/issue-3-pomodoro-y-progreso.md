@@ -135,3 +135,28 @@ conflictos. Las pruebas de esta Issue quedan como test permanente en
   pomodoro con el tiempo real restante (antes quedaba en pausa). Si venció con
   la app cerrada, la sesión se cuenta **una sola vez** al volver y pasa al
   descanso correspondiente.
+
+## Cierre de la Issue tras el merge del PR #18 · 30 nov 2026
+
+La rama `joan` se fusionó en `main` (`2a3244a`, PR #18) y `joan` quedó al día.
+Se vuelve a ejecutar la batería completa de arnés sobre `main` fusionado:
+
+- `pomodoro.test.js`: **38/38**. Revalidado el cambio de comportamiento:
+  recargar en marcha reanuda con el tiempo real (T6), ocultar la pestaña a
+  mitad de enfoque cierra la ronda y registra **una sola** sesión al volver
+  (T9), cerrar la app y volver tampoco duplica (T10), y pausar/resetear siguen
+  sin horas fantasma (T7).
+- `progress.test.js`: **40/40, 0 fallos, 1 aviso**. El aviso sigue siendo el
+  bug de `dashboard.js:52` (ver abajo); el panel coincide con el `store` en
+  racha, nivel y XP con 120 sesiones, y el cambio de comportamiento queda
+  **validado**.
+- `mobile.test.js`: **34/34**. Estudio y Progreso a 390/360 px sin scroll
+  horizontal ni desbordes, consola limpia.
+- `node tools/check.js`: verde.
+
+**Migrado a Issue para Héctor:** los tres avisos de `core/`/`dashboard.js`
+(`removeSession` sin XP ni racha, `dashboard.js:52` con `sessions[iso]` sobre
+un array y subida de caché `0.5.7 → 0.5.8`) se abren como Issue propia para el
+coordinador: **studia-ia#19**. No se tocan desde `joan`.
+
+**Resultado:** Issue cerrada. Criterios de aceptación: todos cumplidos.

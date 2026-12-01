@@ -29,6 +29,7 @@
 
     root.appendChild(U.h('div.col.gap-2', [
       hero(minutes, goal, level, info),
+      nudgeCard(),
       U.h('div.grid.grid-4', [
         stat('fire', 'amber', info.current, 'días de racha', 'Mejor: ' + info.best),
         stat('timer', 'brand', U.fmtMinutes(minutes), 'estudiado hoy', 'Objetivo: ' + goal + ' min'),
@@ -40,6 +41,98 @@
         U.h('div.col.gap-2', [weekCard(), lunaCard(), subjectsCard()])
       ])
     ]));
+  }
+
+  /* ---------------- Luna proactiva (P3 del recorrido) ----------------
+     Luna no espera a que le preguntes: mira tus datos reales y te avisa
+     o te propone un plan concreto. Se genera en local con datos reales
+     (sin gastar la API); el botón manda esa misma pregunta a Luna
+     (Groq), que responde con contexto. */
+  function nudgeSuggestion() {
+    var today = U.today();
+    var exam = store.nextExam();
+    var open = store.openTasks();
+    var overdue = open.filter(function (t) { return t.due && t.due < today; });
+    var urgentes = open.filter(function (t) {
+      return t.due && U.daysBetween(today, t.due) <= 2;
+    });
+    var minutes = store.minutesOn(today);
+    var goal = store.get().settings.dailyGoal || 120;
+    var streak = store.streakInfo();
+    var gap = daysWithoutStudy();
+
+    if (overdue.length) {
+      return {
+        title: 'Luna: tienes ' + overdue.length + (overdue.length === 1 ? ' tarea vencida' : ' tareas vencidas'),
+        body: 'Empieza por «' + overdue[0].title + '» (vencía ' + U.fmtRelative(overdue[0].due) + '). Un pomodoro corto y te lo quitas.',
+        ask: '¿Qué hago primero? Tengo ' + overdue.length + ' tareas vencidas, la más antigua es ' + overdue[0].title + ' (' + store.subjectName(overdue[0].subjectId) + ').'
+      };
+    }
+    if (exam && U.daysBetween(today, exam.date) <= 3) {
+      return {
+        title: 'Luna: ' + exam.title + ' en ' + U.daysBetween(today, exam.date) + ' días',
+        body: 'Un plan de ' + (U.daysBetween(today, exam.date) + 1) + ' días con pomodoros de 25 minutos te basta para llegar con margen. ¿Te lo monto?',
+        ask: 'Hazme un plan de estudio para ' + exam.title + ' el ' + exam.date + ' con pomodoros de 25 minutos.'
+      };
+    }
+    if (gap >= 2) {
+      return {
+        title: 'Luna: llevas ' + gap + ' días sin estudiar',
+        body: 'La racha se está enfriando. 25 minutos de hoy recuperan la costumbre.',
+        ask: 'Llevo ' + gap + ' días sin estudiar y quiero volver. ¿Qué me recomiendas para retomar?'
+      };
+    }
+    if (minutes === 0) {
+      return {
+        title: 'Luna: todavía no has estudiado hoy',
+        body: 'Tu objetivo son ' + goal + ' min. Un bloque de 25 ahora y te queda la tarde libre.',
+        ask: 'Aún no he estudiado hoy y mi objetivo son ' + goal + ' min. ¿Cómo reparto las sesiones?'
+      };
+    }
+    if (urgentes.length) {
+      return {
+        title: 'Luna: ' + urgentes.length + (urgentes.length === 1 ? ' entrega esta semana' : ' entregas esta semana'),
+        body: 'La más próxima es «' + urgentes[0].title + '» (' + U.fmtRelative(urgentes[0].due) + '). Empieza por ella antes de que se acumule.',
+        ask: 'Tengo ' + urgentes.length + ' entregas en pocos días, la primera es ' + urgentes[0].title + ' (' + U.fmtRelative(urgentes[0].due) + '). ¿En qué orden las hago?'
+      };
+    }
+    if (minutes >= goal) {
+      return {
+        title: 'Luna: objetivo de hoy cumplido 🎯',
+        body: 'Llevas ' + U.fmtMinutes(minutes) + '. Descanso merecido o adelantamos mañana.',
+        ask: 'Ya he cumplido mi objetivo de ' + goal + ' min. ¿Qué me recomiendas para seguir avanzando?'
+      };
+    }
+    return {
+      title: 'Luna: racha de ' + streak.current + (streak.current === 1 ? ' día' : ' días') + ' viva',
+      body: 'Vas bien: ' + U.fmtMinutes(minutes) + ' hoy de ' + goal + '. Mantén el bloque de hoy y mañana seguimos.',
+      ask: 'Voy ' + U.fmtMinutes(minutes) + ' de ' + goal + ' min y racha de ' + streak.current + ' días. ¿Cómo mantengo el ritmo?'
+    };
+  }
+
+  function nudgeCard() {
+    var sug = nudgeSuggestion();
+    var ai = store.get().ai || {};
+    return U.h('div.card.nudge-card', [
+      U.h('div.row.gap-2', [
+        U.h('div.stat__icon.stat__icon--violet', { style: { fontSize: '1.1rem', width: '34px', height: '34px' } }, ai.avatar || '🤖'),
+        U.h('div.grow', [
+          U.h('div.row.gap-2', [
+            U.h('strong.small', sug.title),
+            U.h('span.badge.badge--violet', 'proactivo')
+          ]),
+          U.h('p.tiny.soft.mt-1', sug.body)
+        ])
+      ]),
+      U.h('div.row.gap-2.mt-2', [
+        U.h('button.btn.btn--primary.btn--sm', {
+          onclick: function () { Studia.ai.askNow(sug.ask); }
+        }, [U.icon('sparkles'), 'Preguntar a Luna']),
+        U.h('button.btn.btn--ghost.btn--sm', {
+          onclick: function () { Studia.router.go('study'); }
+        }, [U.icon('play'), 'Ir al pomodoro'])
+      ])
+    ]);
   }
 
   /* Días consecutivos sin registrar estudio (para motivar la vuelta). */
