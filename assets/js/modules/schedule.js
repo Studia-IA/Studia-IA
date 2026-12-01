@@ -10,10 +10,10 @@
   var U = Studia.utils, store = Studia.store, ui = Studia.ui;
 
   var HOUR_H = 56;          // px por hora
-  var DEFAULT_START_H = 8;
-  var DEFAULT_END_H = 21;
-  var WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-  var COLORS = ['var(--brand-500)', 'var(--mint-500)', 'var(--amber-500)', 'var(--rose-500)', 'var(--sky-500)', 'var(--violet-500)'];
+  var DAY_H = 24;           // el horario no pasa de medianoche
+  var DEFAULT_START_H = 8;  // primera hora si no hay clases
+  var DEFAULT_END_H = 21;   // última hora si no hay clases
+  var MIN_SPAN_H = 6;       // tramo mínimo para que la rejilla se lea entera
 
   var view = { showWeekend: false, selectedDay: null, hiddenSubjects: {} };
 
@@ -21,21 +21,36 @@
   var dragCol = null;
   var dragMoved = false;
   var suppressClick = false;
+  var movedByDrag = false;
 
   function visibleClasses() {
     return store.get().timetable.filter(function (c) { return !view.hiddenSubjects[c.subjectId]; });
   }
 
-  /* Rango de horas visible: de la clase más temprana a la más tarde,
-     con mínimo el tramo por defecto (8:00–21:00). */
+  /* Rango de horas visible: la rejilla empieza SIEMPRE en la hora de la
+     primera clase de la semana y termina en la hora en que acaba la última.
+     Si el tramo queda muy corto (una clase suelta de una hora) se alarga hasta
+     MIN_SPAN_H horas, primero por abajo y, si no caben ahí, por arriba (tope:
+     las 24:00). El rango no depende de los filtros, así la rejilla no salta al
+     ocultar asignaturas. Sin horario se muestran las 8:00–21:00, por dar
+     contexto. */
   function visibleHoursRange() {
-    var startH = DEFAULT_START_H, endH = DEFAULT_END_H;
+    var first = NaN, last = NaN;
     store.get().timetable.forEach(function (c) {
       var s = U.timeToMinutes(c.start), e = U.timeToMinutes(c.end);
-      if (!isNaN(s)) startH = Math.min(startH, Math.floor(s / 60));
-      if (!isNaN(e)) endH = Math.max(endH, Math.ceil(e / 60));
+      if (!isNaN(s)) first = isNaN(first) ? s : Math.min(first, s);
+      if (!isNaN(e)) last = isNaN(last) ? e : Math.max(last, e);
     });
-    if (endH <= startH) endH = startH + 1;
+    if (isNaN(first)) return { startH: DEFAULT_START_H, endH: DEFAULT_END_H };
+
+    var lo = Math.max(0, Math.floor(first / 60));                       // primera clase
+    var hi = Math.min(DAY_H, Math.max(Math.ceil(last / 60), lo + 1));    // última clase
+    var startH = lo, endH = hi;
+    if (hi - lo < MIN_SPAN_H) {
+      var below = Math.max(0, Math.min(lo, MIN_SPAN_H - (hi - lo)));    // horas que caben por abajo
+      startH -= below;
+      endH = Math.min(DAY_H, Math.max(hi, startH + MIN_SPAN_H));
+    }
     return { startH: startH, endH: endH };
   }
 
@@ -105,6 +120,63 @@
       .some(function (p) { return p[0] === id || p[1] === id; });
   }
 
+  /* Mover con botones: funciona también en móvil, donde el arrastre HTML5
+     no está disponible. Los conflictos se sinalizan en la propia tarjeta
+     (clase en rojo + panel de solapamientos) y en el aviso al solapar. */
+  function shiftClass(c, delta, startMin, endMin) {
+    var days = view.showWeekend ? 7 : 5;
+    var destino = (c.day + delta + days) % days;
+    var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
+    var inicio = U.clamp(U.timeToMinutes(c.start), startMin, Math.max(startMin, endMin - dur));
+    store.updateRow('timetable', c.id, {
+      day: destino,
+      start: U.minutesToTime(inicio),
+      end: U.minutesToTime(Math.min(inicio + dur, 1440))
+    });
+    ui.toast(store.subjectName(c.subjectId) + ' movida al ' + U.DIAS[destino], 'success');
+    refresh();
+  }
+
+  function slideClass(c, delta, startMin, endMin) {
+    var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
+    var inicio = U.clamp(U.timeToMinutes(c.start) + delta, startMin, Math.max(startMin, endMin - dur));
+    store.updateRow('timetable', c.id, {
+      day: c.day,
+      start: U.minutesToTime(inicio),
+      end: U.minutesToTime(Math.min(inicio + dur, 1440))
+    });
+    ui.toast(store.subjectName(c.subjectId) + ' a las ' + U.minutesToTime(inicio), 'success');
+    refresh();
+  }
+
+  /* Devuelve la clase de ese día que pisa el tramo [s,e), o null. */
+  function overlapAt(day, s, e, exceptId) {
+    var list = store.get().timetable.filter(function (c) {
+      return c.day === day && c.id !== exceptId;
+    });
+    for (var i = 0; i < list.length; i++) {
+      var cs = U.timeToMinutes(list[i].start), ce = U.timeToMinutes(list[i].end);
+      if (s < ce && cs < e) return list[i];
+    }
+    return null;
+  }
+
+  /* Hueco libre más cercano a partir de min. Si no hay sitio antes del final
+     del rango, devuelve -1. */
+  function firstFreeFrom(day, min, want, rangeEnd) {
+    var dur = Math.max(30, want);
+    var busy = store.get().timetable.filter(function (c) { return c.day === day; })
+      .map(function (c) { return [U.timeToMinutes(c.start), U.timeToMinutes(c.end)]; })
+      .sort(function (a, b) { return a[0] - b[0]; });
+    var cur = min;
+    for (var i = 0; i < busy.length && cur + dur <= rangeEnd; i++) {
+      if (busy[i][1] <= cur) continue;
+      if (busy[i][0] >= cur + dur) break;
+      cur = busy[i][1];
+    }
+    return cur + dur <= rangeEnd ? cur : -1;
+  }
+
   /* ---------------- Resumen ---------------- */
   function weeklySummary() {
     var bySubject = {};
@@ -130,6 +202,22 @@
     ]));
   }
 
+  /* Propuesta razonable para el botón "+ Clase": hoy (o el primer día que
+     tenga hueco) a la primera hora libre. */
+  function nextFreeSlot(startMin, endMin) {
+    var today = U.dayIndex(new Date());
+    var from = view.showWeekend ? 0 : Math.min(today, 4);
+    var to = view.showWeekend ? 6 : 4;
+    for (var step = 0; step <= to - from; step++) {
+      var day = (from + step) % (to + 1);
+      var libre = firstFreeFrom(day, startMin, 90, endMin);
+      if (libre >= 0) {
+        return { day: day, start: U.minutesToTime(libre), end: U.minutesToTime(Math.min(libre + 90, endMin)) };
+      }
+    }
+    return null;
+  }
+
   function scheduleCard() {
     var range = visibleHoursRange();
     var START_H = range.startH, END_H = range.endH;
@@ -148,6 +236,9 @@
     var todayIdx = U.dayIndex(new Date());
     var gridTpl = '64px repeat(' + days + ', minmax(0, 1fr))';
 
+    var colWidth = days >= 7 ? 96 : 128;
+    var bodyMinWidth = 64 + days * colWidth;
+
     var head = U.h('div.tt__head', { style: { gridTemplateColumns: gridTpl } }, [U.h('div.tt__corner', 'Hora')]);
     for (var d = 0; d < days; d++) {
       head.appendChild(U.h('div.tt__day' + (d === todayIdx ? '.tt__day--today' : ''), U.DIAS[d].slice(0, 3) + (d === todayIdx ? ' · hoy' : '')));
@@ -155,23 +246,29 @@
 
     var body = U.h('div.tt__body', { style: { gridTemplateColumns: gridTpl } });
 
-    /* Columna de horas: cada franja de 30 min, etiqueta en hora en punto */
+    /* Columna de horas: una fila por hora (HOUR_H px) con la etiqueta arriba
+       del todo, para que cada hora se lea a la altura de su raya. Al final va
+       una fila muda: es el hueco de la última hora, que solo cierra el tramo. */
     var hours = U.h('div.tt__hours');
-    for (var m30 = startMin; m30 < endMin; m30 += 30) {
+    for (var hh = START_H; hh < END_H; hh++) {
       hours.appendChild(U.h('div.tt__hour', {
-        style: { height: (HOUR_H / 2) + 'px' },
-        title: hourLabel(m30)
-      }, (m30 % 60 === 0 ? hourLabel(m30) : '')));
+        style: { height: HOUR_H + 'px' },
+        title: hourLabel(hh * 60)
+      }, hourLabel(hh * 60)));
     }
+    // Fila vacía al final: el hueco de la última hora, que solo cierra el tramo.
+    hours.appendChild(U.h('div.tt__hour', { style: { height: HOUR_H + 'px' } }));
     body.appendChild(hours);
 
     /* Columnas de días */
     for (var day = 0; day < days; day++) {
       (function (day) {
         var col = U.h('div.tt__col' + (day === todayIdx ? '.tt__col--today' : ''));
-        for (var q = START_H * 4; q < END_H * 4; q++) {
-          col.appendChild(U.h('div.tt__grid-line' + (q % 2 ? '.tt__grid-line--half' : ''), {
-            style: { top: ((q * 15 - startMin) / 60 * HOUR_H) + 'px' }
+        // Raya en cada media hora del tramo, salvo la primera: la superior ya
+        // es el borde de la cabecera. La última hora sí lleva su raya de cierre.
+        for (var half = START_H * 2 + 1; half <= END_H * 2; half++) {
+          col.appendChild(U.h('div.tt__grid-line' + (half % 2 ? '.tt__grid-line--half' : ''), {
+            style: { top: ((half - START_H * 2) * HOUR_H / 2) + 'px' }
           }));
         }
         col.addEventListener('click', function (ev) {
@@ -180,7 +277,7 @@
           var rect = col.getBoundingClientRect();
           var minutes = startMin + Math.round((ev.clientY - rect.top) / HOUR_H * 60 / 15) * 15;
           minutes = U.clamp(minutes, startMin, endMin - 60);
-          openForm(null, { day: day, start: U.minutesToTime(minutes), end: U.minutesToTime(Math.min(minutes + 90, endMin)) });
+          openForm(null, { day: day, start: U.minutesToTime(minutes), end: U.minutesToTime(Math.min(minutes + 90, endMin)) }, true);
         });
         col.addEventListener('dragover', function (ev) {
           if (!dragClass) return;
@@ -219,12 +316,12 @@
           var top = yOf(s);
           var height = Math.max(26, (e - s) / 60 * HOUR_H - 3);
           var color = store.subjectColor(c.subjectId);
-          col.appendChild(U.h('button.tt__class' + (isConflicting(c.id) ? '.tt__class--conflict' : ''), {
+          var card = U.h('button.tt__class' + (isConflicting(c.id) ? '.tt__class--conflict' : ''), {
             style: { top: top + 'px', height: height + 'px', borderLeftColor: color, background: 'color-mix(in srgb, ' + color + ' 12%, var(--surface))' },
             draggable: 'true',
             onclick: function (ev) {
-              ev.stopPropagation();
-              if (suppressClick) { suppressClick = false; return; }
+              if (suppressClick || movedByDrag) { suppressClick = false; movedByDrag = false; return; }
+              if (ev.target.closest('.tt__move')) return;
               openForm(c);
             },
             ondragstart: function (ev) { dragClass = c; ev.dataTransfer.effectAllowed = 'move'; },
@@ -236,8 +333,27 @@
             title: c.start + '–' + c.end + ' · ' + store.subjectName(c.subjectId)
           }, [
             U.h('strong', store.subjectName(c.subjectId)),
-            U.h('span', c.start.slice(0, 5) + '–' + c.end.slice(0, 5) + (c.room ? ' · ' + c.room : ''))
-          ]));
+            U.h('span', c.start.slice(0, 5) + '–' + c.end.slice(0, 5) + (c.room ? ' · ' + c.room : '')),
+            U.h('span.tt__moves', [
+              U.h('button.tt__move', {
+                type: 'button', title: 'Adelantar 15 minutos', 'aria-label': 'Adelantar ' + store.subjectName(c.subjectId) + ' 15 minutos',
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15, startMin, endMin); }
+              }, U.icon('chev-down', 'tt__move--flip')),
+              U.h('button.tt__move', {
+                type: 'button', title: 'Retrasar 15 minutos', 'aria-label': 'Retrasar ' + store.subjectName(c.subjectId) + ' 15 minutos',
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15, startMin, endMin); }
+              }, U.icon('chev-down')),
+              U.h('button.tt__move', {
+                type: 'button', title: 'Mover al día anterior', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día anterior',
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, -1, startMin, endMin); }
+              }, U.icon('chev-left')),
+              U.h('button.tt__move', {
+                type: 'button', title: 'Mover al día siguiente', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día siguiente',
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, 1, startMin, endMin); }
+              }, U.icon('chev-right'))
+            ])
+          ]);
+          col.appendChild(card);
         });
 
         /* Línea de "ahora" */
@@ -252,22 +368,38 @@
       })(day);
     }
 
+    var wrap = U.h('div.tt', { style: { '--tt-min-w': bodyMinWidth + 'px' } }, [head, body]);
+
+    function nuevoBoton(hueco) {
+      var hoy = U.dayIndex(new Date());
+      var dia = (view.showWeekend || hoy <= 4) ? hoy : 0;
+      var def = { day: dia, start: '09:00', end: '10:30' };
+      return U.h('button.btn.btn--primary.btn--sm', {
+        onclick: function () { openForm(null, def, !!hueco); }
+      }, [U.icon('plus'), 'Clase']);
+    }
+
     return U.h('div.card.card--flush', [
       U.h('div.row.row--between.row--wrap.gap-2', { style: { padding: '16px 18px' } }, [
         U.h('div', [
           U.h('h3', 'Horario semanal'),
-          U.h('p.tiny.soft', 'Haz clic en una franja para crear una clase · arrastra una clase para moverla')
+          U.h('p.tiny.soft', 'Haz clic en una franja para crear una clase · arrastra una clase o usa las flechas de su esquina para moverla')
         ]),
         U.h('div.row.gap-1', [
           U.h('div.segmented', [
             U.h('button', { class: view.showWeekend ? '' : 'is-active', onclick: function () { view.showWeekend = false; refresh(); } }, 'L–V'),
             U.h('button', { class: view.showWeekend ? 'is-active' : '', onclick: function () { view.showWeekend = true; refresh(); } }, 'L–D')
           ]),
-          U.h('button.btn.btn--primary.btn--sm', { onclick: function () { openForm(null, { day: U.dayIndex(new Date()), start: '09:00', end: '10:30' }); } }, [U.icon('plus'), 'Clase'])
+          nuevoBoton(true)
         ])
       ]),
       subjectFilterBar(),
-      U.h('div.tt', [head, body]),
+      store.get().timetable.length ? wrap : U.h('div.empty', { style: { margin: '8px 18px 18px' } }, [
+        U.h('div.empty__icon', U.icon('clock')),
+        U.h('h4', 'Todavía no tienes horario'),
+        U.h('p', 'Añade tus clases de la semana y verás aquí las horas por asignatura, los solapamientos y las clases de cada día.'),
+        U.h('button.btn.btn--primary.btn--sm', { onclick: function () { openForm(null, { day: U.dayIndex(new Date()), start: '09:00', end: '10:30' }); } }, [U.icon('plus'), 'Añadir clase'])
+      ]),
       U.h('p.tt-hint.tiny.soft', 'Desliza en horizontal para ver toda la semana')
     ]);
   }
@@ -318,14 +450,38 @@
     ]);
   }
 
-  /* ---------------- CRUD ---------------- */
-  function openForm(existing, defaults) {
+  function notifyOverlap(day, s, e, exceptId) {
+    var hit = overlapAt(day, s, e, exceptId);
+    if (hit) {
+      ui.toast('Se solapa con ' + store.subjectName(hit.subjectId) + ' (' + hit.start.slice(0, 5) + '–' + hit.end.slice(0, 5) + ')', 'warn');
+      return true;
+    }
+    return false;
+  }
+
+  /* hueco: franja vacía propuesta al crear una clase (clic en la rejilla) */
+  function openForm(existing, defaults, hueco) {
     var isNew = !existing;
+    var range = visibleHoursRange();
+    var startMin = range.startH * 60, endMin = range.endH * 60;
     var c = existing || Object.assign({ subjectId: '', day: 0, start: '09:00', end: '10:30', room: '', type: 'class' }, defaults || {});
+    if (hueco && isNew) {
+      var libre = firstFreeFrom(c.day, U.clamp(U.timeToMinutes(c.start), startMin, endMin - 30), 90, endMin);
+      if (libre >= 0) {
+        c.start = U.minutesToTime(libre);
+        c.end = U.minutesToTime(Math.min(libre + 90, endMin));
+      } else {
+        var slot = nextFreeSlot(startMin, endMin);
+        if (slot) {
+          c.day = slot.day; c.start = slot.start; c.end = slot.end;
+        } else {
+          ui.toast('No queda ningún hueco libre de 1 hora en la semana', 'warn');
+        }
+      }
+    }
     var subjectOptions = store.get().subjects.map(function (s) { return { value: s.id, label: s.name }; });
 
-    var form = U.h('form', { onsubmit: function (ev) { ev.preventDefault(); if (submit() !== false) m.close(); } });
-    var m = { close: function () {} };
+    var form = U.h('form', { onsubmit: function (ev) { ev.preventDefault(); if (submit() !== false) ui.closeAllModals(); } });
     var inputs = {};
 
     function fieldRow(f) {
@@ -335,9 +491,6 @@
       if (f.hint) el.appendChild(U.h('span.field__hint', f.hint));
       return el;
     }
-
-    var range = visibleHoursRange();
-    var startMin = range.startH * 60, endMin = range.endH * 60;
 
     function hourLabel(m) {
       var h = Math.floor(m / 60);
@@ -397,7 +550,7 @@
         buildInput({ name: 'room', placeholder: 'B-204, Lab. 3…', value: c.room }),
         isNew ? null : U.h('button.btn.btn--danger', {
           style: { flex: 'none', height: '42px' },
-          onclick: function () { removeClass(c, m); }
+          onclick: function () { removeClass(c); }
         }, [U.icon('trash'), 'Eliminar'])
       ])
     ]));
@@ -418,9 +571,32 @@
         ui.toast('La hora de fin debe ser posterior a la de inicio', 'warn');
         return false;
       }
+      var solapa = overlapAt(+values.day, U.timeToMinutes(values.start), U.timeToMinutes(values.end), existing && existing.id);
       var payload = {
         subjectId: values.subjectId, day: +values.day, start: values.start, end: values.end, room: values.room, type: values.type
       };
+      if (solapa) {
+        var avisoHecho = false;
+        ui.confirm({
+          title: 'Horario solapado',
+          message: 'Se solapa con ' + store.subjectName(solapa.subjectId) + ' (' + solapa.start.slice(0, 5) + '–' + solapa.end.slice(0, 5) + '). ¿Quieres guardarlo igualmente?',
+          okLabel: 'Guardar igualmente',
+          danger: true
+        }).then(function (ok) {
+          if (!ok) return;
+          guardar(payload);
+          if (!avisoHecho) {
+            avisoHecho = true;
+            ui.toast('Guardada en solapamiento', 'info');
+          }
+        });
+        return false;
+      }
+      guardar(payload);
+      return true;
+    }
+
+    function guardar(payload) {
       if (isNew) {
         store.add('timetable', payload);
         ui.toast('Clase añadida al horario', 'success');
@@ -431,19 +607,18 @@
       refresh();
     }
 
-    m = ui.modal({
+    ui.modal({
       title: isNew ? 'Nueva clase' : 'Editar clase',
       subtitle: 'El horario se actualiza al instante y avisa de solapamientos.',
       body: form,
       actions: [
         { label: 'Cancelar', variant: 'ghost' },
-        { label: isNew ? 'Añadir al horario' : 'Guardar', variant: 'primary', onClick: function () { if (submit() !== false) m.close(); return false; } }
-      ],
-      onOpen: function (api) { m = api; }
+        { label: isNew ? 'Añadir al horario' : 'Guardar', variant: 'primary', onClick: function () { if (submit() !== false) ui.closeAllModals(); return false; } }
+      ]
     });
   }
 
-  function removeClass(c, modalApi) {
+  function removeClass(c) {
     ui.confirm({
       title: '¿Eliminar esta clase?',
       message: U.DIAS[c.day] + ' ' + c.start.slice(0, 5) + '–' + c.end.slice(0, 5) + ' · ' + store.subjectName(c.subjectId) + '. Se quitará del horario.',
@@ -451,7 +626,7 @@
       danger: true
     }).then(function (ok) {
       if (!ok) return;
-      if (modalApi) modalApi.close();
+      ui.closeAllModals();
       store.remove('timetable', c.id);
       ui.toast('Clase eliminada del horario', 'success');
       refresh();
