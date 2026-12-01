@@ -28,13 +28,19 @@ o **"Soy Alex"**. Si no lo dice, **pregunta antes de hacer nada**.
 
 | Persona | Rama | Archivos asignados | Rol |
 |---|---|---|---|
-| **Héctor** | `hector` | `index.html`, `assets/js/main.js`, `assets/js/modules/ai.js`, `assets/js/modules/dashboard.js` + núcleo (`core/`) | Coordinación, publicación, Luna (IA) y Panel |
-| **Carles** | `carles` | `assets/js/modules/calendar.js`, `assets/js/modules/schedule.js` | Calendario y Horario |
-| **Joan** | `joan` | `assets/js/modules/study.js`, `assets/js/modules/progress.js` | Estudio (pomodoro) y Progreso |
-| **Alex** | `alex` | `assets/js/modules/tasks.js`, `assets/js/modules/subjects.js`, `assets/js/modules/social.js`, `assets/js/modules/premium.js` | Tareas, Asignaturas, Comunidad y Premium |
+| **Héctor** | `hector` | `index.html`, `assets/js/main.js`, `assets/js/core/`, `assets/js/modules/ai.js`, `assets/js/modules/dashboard.js` | Coordinación, arquitectura, Supabase, IA, core y panel de arranque |
+| **Carles** | `carles` | `assets/js/modules/tasks.js`, `assets/js/modules/calendar.js`, `assets/js/modules/schedule.js` | Tareas, eventos y calendario |
+| **Joan** | `joan` | `assets/js/modules/study.js`, `assets/js/modules/progress.js` | Estudio (pomodoro), progreso y racha |
+| **Alex** | `alex` | `tests/`, `.github/`, `docs/`, `README.md`, `assets/js/modules/premium.js` | Tests/UI, documentación, entrega, PRs y validación |
 
-Las tareas concretas de cada uno están en **`docs/roles-y-tareas.md`**. Léelo
-completo al empezar y trabaja solo en tu parte.
+Las tareas concretas de cada uno están en **`docs/roles-y-tareas.md`** y el
+**tablero de 2 semanas** está en `docs/roadmap.md`. Léelos completos al empezar
+y trabaja solo en tu parte.
+
+> ⚠️ **Este es el flujo de la demo del 14 (v0.1).** `main` está protegida: todo
+> entra por **PR revisado por otra persona**. Si eres el agente de Carles, Joan
+> o Alex y no sabes cómo funciona el flujo, lee **`docs/proceso-demo-14.md`**
+> (es un "copiar y pegar" de los comandos).
 
 Antes de tocar nada, lee también **`docs/notas-revision.md`** y busca tu
 nombre: ahí están las correcciones y sugerencias pendientes de la última
@@ -165,3 +171,41 @@ Si no tienes el proyecto clonado y editas desde la web de GitHub:
   preview, y puedes ejecutar `node tools/check.js` y abrir `tests.html`.
 - **opencode necesita una carpeta del proyecto**: o clonada en tu ordenador o
   dentro de un Codespace. Desde el editor web de GitHub no se puede ejecutar.
+
+---
+
+## 9. Objetivo actual: la demo del 14 de diciembre (v0.1)
+
+Estamos preparando la **versión 0.1 enseñable** del producto: una demo en vivo
+de 5 minutos el **lunes 14 de diciembre** donde cada equipo demuestra que el
+producto **funciona de verdad** para un cliente concreto.
+
+El **objetivo del equipo es la máxima nota**: la rúbrica del curso es el
+documento a seguir, y **vamos a por los "Excelente" en todos los criterios**.
+
+### Lo que ya está hecho (v0.5.5)
+
+- Login real con Supabase + Row Level Security (cada usuario ve lo suyo).
+- Luna con IA real (Edge Function → Groq) + clave protegida.
+- Publicación automática en Netlify HTTPS.
+
+### Lo que toca en estas 2 semanas (v0.1 de cara a la demo)
+
+El **tablero de tareas y issues** está en `docs/roadmap.md` (milestone
+`v0.1 · demo 14 dic`). Cada persona sale de esta sesión con:
+
+- **Una issue** con su nombre.
+- **Un PR** abierto y en revisión (no en espera).
+- **Clarísimo qué hace su pieza y por qué** (para la defensa individual).
+
+**Recuerda: cada PR lo revisa otra persona y se comenta de verdad** (no
+"LGTM"): la rúbrica puntúa "comentarios reales" en la Calidad de `main`.
+
+### Prioridades por rol (ver `docs/roles-y-tareas.md` completo)
+
+| Rol | Misión estas 2 semanas | Pieza de la demo |
+|---|---|---|
+| **Héctor** | Arquitectura + `.env.example` + `config.js` + Luna proactiva + protección de `main` | Pasos 1 y 3 |
+| **Carles** | Crear tarea/examen + datos demo de "Juan" | Paso 2 |
+| **Joan** | Pomodoro → progreso visible | Paso 4 |
+| **Alex** | `docs/demo.md`, README, plantilla de PR, **test E2E del recorrido** | Entrega completa |
