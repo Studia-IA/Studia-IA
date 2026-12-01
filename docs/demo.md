@@ -79,7 +79,7 @@ funciones tengan fecha comprometida.
 
 ## Registro de ensayo · 3 de diciembre de 2026
 
-**Commit ensayado:** `5e938be` · **Entorno:** local (XAMPP) · **Automatizado:** Puppeteer, Chrome 1280×900, consola vigilada.
+**Commit ensayado:** `cd6f5a3` (0.5.10 + fix del modal #52) · **Entorno:** local (XAMPP). La URL pública aún no sirve este repo (issue #51). · **Automatizado:** Puppeteer, Chrome 1280×900, consola vigilada.
 
 | Paso | Resultado | Detalle |
 |---|---|---|
