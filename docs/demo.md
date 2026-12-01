@@ -73,3 +73,24 @@ Free/Premium, RAG sobre apuntes, sincronización con Google/Outlook, el panel de
 administración y los pagos reales con Stripe. La prioridad concreta del sprint
 se decidirá con el equipo tras revisar resultados; no se presupone que estas
 funciones tengan fecha comprometida.
+
+
+---
+
+## Registro de ensayo · 3 de diciembre de 2026
+
+**Commit ensayado:** `5e938be` · **Entorno:** local (XAMPP) · **Automatizado:** Puppeteer, Chrome 1280×900, consola vigilada.
+
+| Paso | Resultado | Detalle |
+|---|---|---|
+| 1 · Panel de Juan | ✅ | Saludo real ("Buenas tardes, Juan"), racha visible, Luna proactiva con aviso según datos. |
+| 2 · Crear tarea y examen | ✅ | Creados desde la UI (modal de tareas y Acciones rápidas del calendario). Recargada la página, persisten (supabase). Panel muestra «Examen en 3 días». |
+| 3 · Luna proactiva + IA | ✅ | El nudge reacciona al examen próximo («Luna: Examen Mecánica en 3 días»). Con *Preguntar a Luna*, la IA real (Edge → Groq) responde con plan de estudio contextualizado. |
+| 4 · Pomo­doro → racha | ✅ | Pomodoro real de 1 min terminado: sesión registrada (+16 XP, objetivo al día, racha 0→1, Progreso con gráfica). |
+| Consola | ✅ | Sin errores durante todo el recorrido (~100 s). |
+
+**Tiempo total simulado:** ~97 s (sin contar esperas de red) — el recorrido en vivo cabe de sobra en los 2:30 del guion.
+
+**Avisos:**
+1. La URL pública Netlify **no está servida de este repo** (ver issue nueva). Hasta reconectar el deploy, la demo se ensaya en local o con preview.
+2. El pomodoro de 1 min (PR #40) queda perfecto para el ensayo; en el guion el paso 4 ya no necesita "comprobar antes el cierre".
