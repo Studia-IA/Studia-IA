@@ -365,9 +365,11 @@
     var daily = series(view.range);
     var data = view.line === 'cumulative' ? cumulativeSeries(daily) : daily;
     var trend = trendInfo(s);
+    var goal = store.get().settings.dailyGoal || 120;
 
     root.appendChild(U.h('div.col.gap-2', [
-      U.h('div.grid.grid-4', [
+      U.h('div.grid', { style: { gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' } }, [
+        statCard('calendar', 'var(--sky-500)', fmtTime(store.minutesOn(U.today())), 'Hoy', goalSub(store.minutesOn(U.today()), goal), 'sky'),
         statCard('timer', 'var(--brand-500)', fmtTime(s.total), 'Tiempo total', 'Últimos ' + view.range + ' días', 'brand'),
         statCard('chart', 'var(--mint-500)', fmtTime(s.week), 'Esta semana', weekTrend(s), 'mint'),
         statCard('fire', 'var(--amber-500)', info.current + ' días', 'Racha actual', 'Mejor: ' + info.best + ' días', 'amber'),
@@ -425,6 +427,14 @@
       ]),
       s.bySubject.length ? barChart(s.bySubject) : U.h('p.small.soft', 'Aún no hay sesiones en este periodo.')
     ]);
+  }
+
+  /* Subtexto de la tarjeta "Hoy": si ya se cumple, se dice; si no, queda
+     explícito que es sobre el objetivo diario (un "50 / 120" a secas no se
+     entiende sin la palabra objetivo). */
+  function goalSub(mins, goal) {
+    if (mins >= goal) return 'Objetivo diario cumplido ✓';
+    return mins + ' / ' + goal + ' min del objetivo de hoy';
   }
 
   function statCard(ic, color, value, label, sub, tone) {
