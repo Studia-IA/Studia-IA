@@ -40,8 +40,8 @@ empezar a estudiar y organizarse antes de un examen.
 | Inicio de sesión con Supabase y RLS | **Hecha e integrada** | Ensayar con cuenta de demo; no mostrar credenciales. |
 | Panel con racha y objetivo, paso 1 | **Hecha e integrada** (PR #39) | Validar los datos de Juan y la cuenta de demo antes del ensayo. |
 | Luna contextual/proactiva, paso 3 | **Hecha e integrada** (PR #39) | Probar respuesta y disponibilidad de la IA real antes de presentar. |
-| Crear tarea y examen y confirmar persistencia, paso 2 | **Pendiente de integrar/verificar** en `main` | No afirmarlo como completado hasta fusionar y probar el trabajo de la Issue P2. |
-| Datos ficticios precargados de Juan | **Pendiente de confirmar** | Si no está listo, introducir datos manualmente en el ensayo; no improvisar durante la demo. |
+| Crear tarea y examen y confirmar persistencia, paso 2 | **En revisión** (PR #38, cambios pedidos) | Probar en `main` tras fusionarse; hasta entonces, crear la tarea/examen a mano en el ensayo. |
+| Datos ficticios precargados de Juan | **Hecho** (`tools/paso4-demo.js`, PR #40) | Pegar el script en la consola (F12) con la app abierta; carga asignaturas, tareas, examen y racha de Juan. Explicar qué datos carga. |
 | Pomodoro terminado que actualiza la racha/progreso, paso 4 | **Pendiente de integrar/verificar** en `main` | Completarlo y probarlo antes de usar este paso como resultado real. |
 | Pago/Premium | **Simulado** | El acceso/pago no se cobra; decir que la monetización no está implementada. |
 | Luna trabajando con apuntes (RAG) | **Pendiente / fuera del MVP** | No atribuirle lectura de documentos que no se haya implementado. |
