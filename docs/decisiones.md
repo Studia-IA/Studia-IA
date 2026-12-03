@@ -26,7 +26,7 @@ quedado obsoletos.
 | Decisión | Por qué |
 |---|---|
 | **HTML + CSS + JavaScript clásico (IIFE)** sin framework ni build | Debe funcionar con doble clic (`file://`), en XAMPP y publicado, sin dependencias ni `npm install`. Cualquiera del grupo puede editar cualquier archivo. |
-| **Supabase Auth + tabla `state` protegida por RLS**, con modo local donde esté disponible | La versión desplegada ya usa autenticación. La persistencia remota por usuario aún **no** se puede dar por confirmada: está pendiente de verificar en la Issue #53; hasta entonces se trabaja con persistencia local (`localStorage`). El modo local no sustituye el recorrido autenticado de la demo. Ver [`arquitectura.md`](arquitectura.md). |
+| **Supabase Auth + tabla `state` protegida por RLS**, con modo local donde esté disponible | La versión desplegada ya usa autenticación y persistencia remota por usuario (verificada y corregida en la Issue #53, PR #58, 4/12). El modo local queda para prototipo sin sesión y tests. El modo local no sustituye el recorrido autenticado de la demo. Ver [`arquitectura.md`](arquitectura.md). |
 | **Una vista por módulo** (`assets/js/modules/*.js`) registrado en el router | Cada miembro trabaja en sus archivos sin pisar a los demás → menos conflictos en Git. |
 | **Git + GitHub con ramas por persona y PR a `main`** + CI con `node tools/check.js` | El trabajo del agente de IA queda revisable; nada entra en `main` sin pasar los comprobadores (anti-XSS, sintaxis, versiones de caché). |
 | **Desarrollo asistido con opencode y ChatGPT**, con `AGENTS.md` como contrato del agente | Cuatro agentes trabajando en el mismo repo necesitan reglas duras: solo tu zona, check en verde, sin dependencias nuevas. |
@@ -52,7 +52,7 @@ de reconectar, Issue #51— y con datos ficticios de Juan:
 1. **Entrar:** iniciar sesión con Supabase y mostrar el panel con objetivo y
    racha.
 2. **Organizar:** crear una tarea y un examen y comprobar que la información
-   persiste al recargar (persistencia local hasta cerrar la Issue #53).
+   persiste al recargar.
 3. **Consultar:** preguntar a Luna qué conviene estudiar y mostrar su respuesta
    contextual con los datos disponibles de Juan.
 4. **Estudiar:** iniciar un pomodoro y mostrar el efecto de una sesión terminada
@@ -70,9 +70,9 @@ paso ya esté terminado. Estado contrastado con `main` actualizado el 3/12/2026:
 | Parte del alcance | Estado en `main` / cómo comunicarlo |
 |---|---|
 | Login Supabase y publicación en Netlify | Login integrado. Desplegado en `https://studia-ai.netlify.app` (dominio correcto, PR #47; `studia-ia.netlify.app` era el dominio erróneo de la Issue #51). Queda pendiente **comprobar en esa URL el recorrido autenticado completo**: disponibilidad pública ≠ recorrido verificado. |
-| Persistencia remota por usuario (RLS) | **Pendiente de verificar en la Issue #53.** No afirmar que la persistencia remota funciona hasta cerrarla; mientras tanto, la persistencia demostrada es local. |
+| Persistencia remota por usuario (RLS) | **Verificada el 4/12 (Issue #53, PR #58)**: login, escritura en `state`, lectura desde otra sesión y aislamiento entre cuentas. Pendiente solo de comprobar en la URL pública (despliegue). |
 | Panel con objetivo/racha (paso 1) y Luna contextual/proactiva (paso 3) | Integrados en la PR #39; ensayar los datos y la respuesta antes de presentar. |
-| Crear tarea y examen y verificar persistencia (paso 2) | Integrado y comprobado en el ensayo local del 3/12 (ver `docs/demo.md`); la recarga persiste en local. La persistencia remota queda sujeta a la Issue #53. |
+| Crear tarea y examen y verificar persistencia (paso 2) | Integrado y comprobado en el ensayo local del 3/12 (ver `docs/demo.md`); la recarga persiste (local y, desde el 4/12, también en la cuenta). |
 | Datos preparados de Juan | Integrados (`tools/paso4-demo.js`, PR #40); disponibles para el ensayo local. |
 | Pomodoro terminado y actualización visible de racha/progreso (paso 4) | Comprobado en el ensayo local del 3/12 (sesión de 1 min: +XP, racha 0→1). Ensayar de nuevo antes de presentarlo. |
 | Premium | Simulación informativa, sin pago real. |
