@@ -1,13 +1,18 @@
 # Entrevista nº __ — [nombre o iniciales], [edad] — [estudios/ciclo]
 
 - **Fecha:** __/12/2026
+
+> Hoja de observación del paso 4 (Joan). La ficha canónica de la sesión
+> completa es `docs/entrevistas/PLANTILLA.md` (PR #56): al registrar, usar esa y
+> pasar la información de esta hoja allí. Se mantiene por separar la observación
+> del pomodoro del resto de la entrevista.
 - **Quién entrevista:** Joan
 - **Guión de la demo enseñada:** recorrido de 4 pasos (panel → tarea/examen →
   Luna → pomodoro → progreso). Ficha en `docs/joan-paso4.md`.
 
 ## Antes de la entrevista (preparación, ~5 min)
 
-- [ ] Abrir la app en `https://studia-ia.netlify.app` (o local) con la cuenta
+- [ ] Abrir la app en `https://studia-ai.netlify.app` (o local) con la cuenta
   de demo y los datos de Juan cargados (`tools/paso4-demo.js` o botón de la
   #36).
 - [ ] Cronómetro a mano (el bloque del pomodoro dura 1 min).
