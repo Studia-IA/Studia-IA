@@ -337,11 +337,11 @@
             U.h('span.tt__moves', [
               U.h('button.tt__move', {
                 type: 'button', title: 'Adelantar 15 minutos', 'aria-label': 'Adelantar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15, startMin, endMin); }
               }, U.icon('chev-down', 'tt__move--flip')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Retrasar 15 minutos', 'aria-label': 'Retrasar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15, startMin, endMin); }
               }, U.icon('chev-down')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Mover al día anterior', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día anterior',
@@ -509,19 +509,10 @@
           input.appendChild(opt);
         });
       } else if (f.type === 'minutes') {
-        input = U.h('select.select', { name: f.name });
-        var cur = U.timeToMinutes(f.value || '');
-        var exact = null;
-        for (var m = startMin; m <= endMin; m += 15) {
-          var op = U.h('option', { value: U.minutesToTime(m % 1440) }, hourLabel(m));
-          if (m === cur) exact = op;
-          input.appendChild(op);
-        }
-        if (!exact && !isNaN(cur)) {
-          exact = U.h('option', { value: U.minutesToTime(cur % 1440) }, hourLabel(cur));
-          input.appendChild(exact);
-        }
-        if (exact) exact.selected = true;
+        /* Campo de hora nativo: permite cualquier minuto (no solo pasos de 15),
+           con teclado numérico y rueda, igual en escritorio y móvil. */
+        input = U.h('input.input', { type: 'time', name: f.name, step: 1 });
+        input.value = f.value ? String(f.value).slice(0, 5) : '';
       } else {
         input = U.h('input.input', {
           type: f.type || 'text', name: f.name,
@@ -536,8 +527,8 @@
     var FIELDS = [
       { name: 'subjectId', label: 'Asignatura', type: 'select', value: c.subjectId, options: subjectOptions, required: true },
       { name: 'day', label: 'Día', type: 'select', value: c.day, options: U.DIAS.map(function (d, i) { return { value: i, label: d }; }) },
-      { name: 'start', label: 'Hora de inicio', type: 'minutes', value: c.start, required: true },
-      { name: 'end', label: 'Hora de fin', type: 'minutes', value: c.end, required: true },
+      { name: 'start', label: 'Hora de inicio', type: 'minutes', value: c.start, hint: 'Cualquier minuto, no solo medias y cuartos.', required: true },
+      { name: 'end', label: 'Hora de fin', type: 'minutes', value: c.end, hint: 'Cualquier minuto, no solo medias y cuartos.', required: true },
       { name: 'type', label: 'Tipo', type: 'select', value: c.type, options: [
         { value: 'class', label: 'Clase' }, { value: 'lab', label: 'Laboratorio' }, { value: 'study', label: 'Sesión de estudio' }
       ] }
