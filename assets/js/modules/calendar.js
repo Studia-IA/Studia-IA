@@ -416,7 +416,9 @@
         };
         if (isNew) {
           store.add('events', payload);
-          ui.toast('Evento añadido al calendario', 'success');
+          var tipoLabel = (TYPES[v.type] && TYPES[v.type].label) || v.type;
+          var fechaTexto = v.date ? U.fmtDate(v.date, { numeric: true }) : 'sin fecha';
+          ui.toast(tipoLabel + ' guardado para el ' + fechaTexto, 'success');
         } else {
           store.updateRow('events', e.id, payload);
           ui.toast('Evento actualizado', 'success');
