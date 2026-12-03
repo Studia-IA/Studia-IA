@@ -384,7 +384,8 @@
   /* ---------------- Formulario de evento ---------------- */
   function openEventForm(existing, defaultDate) {
     var isNew = !existing;
-    var e = existing || { title: '', type: 'study', date: defaultDate || U.today(), start: '', end: '', subjectId: '', location: '', notes: '' };
+    var tipoInicial = (existing && existing.type) || 'study';
+    var e = existing || { title: '', type: tipoInicial, date: defaultDate || '', start: '', end: '', subjectId: '', location: '', notes: '' };
     var subjectOptions = [{ value: '', label: 'Sin asignatura' }].concat(store.get().subjects.map(function (s) {
       return { value: s.id, label: s.name };
     }));
@@ -401,7 +402,7 @@
         { name: 'title', label: 'Título', value: e.title, required: true, placeholder: 'Ej. Examen de Programación' },
         { name: 'type', label: 'Tipo', type: 'select', value: e.type, options: Object.keys(TYPES).map(function (k) { return { value: k, label: TYPES[k].label }; }) },
         { name: 'subjectId', label: 'Asignatura', type: 'select', value: e.subjectId, options: subjectOptions },
-        { name: 'date', label: 'Fecha', type: 'date', value: e.date, required: true },
+        { name: 'date', label: 'Fecha', type: 'date', value: e.date, required: true, hint: 'Obligatoria. Un examen sin fecha no se puede guardar.' },
         { name: 'start', label: 'Hora de inicio', type: 'time', value: e.start || '' },
         { name: 'end', label: 'Hora de fin', type: 'time', value: e.end || '' },
         { name: 'location', label: 'Lugar', value: e.location, placeholder: 'Aula, biblioteca…' },

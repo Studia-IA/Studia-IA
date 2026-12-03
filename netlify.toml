@@ -1,0 +1,11 @@
+# Netlify config
+[build]
+  publish = "."
+
+[context.production.environment]
+  # sin build: sitio estático
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
