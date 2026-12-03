@@ -26,12 +26,12 @@ quedado obsoletos.
 | Decisión | Por qué |
 |---|---|
 | **HTML + CSS + JavaScript clásico (IIFE)** sin framework ni build | Debe funcionar con doble clic (`file://`), en XAMPP y publicado, sin dependencias ni `npm install`. Cualquiera del grupo puede editar cualquier archivo. |
-| **Supabase Auth + tabla `state` protegida por RLS**, con modo local donde esté disponible | La versión desplegada ya usa autenticación y persistencia remota por usuario. El modo local no sustituye el recorrido autenticado de la demo. Ver [`arquitectura.md`](arquitectura.md). |
+| **Supabase Auth + tabla `state` protegida por RLS**, con modo local donde esté disponible | La versión desplegada ya usa autenticación. La persistencia remota por usuario aún **no** se puede dar por confirmada: está pendiente de verificar en la Issue #53; hasta entonces se trabaja con persistencia local (`localStorage`). El modo local no sustituye el recorrido autenticado de la demo. Ver [`arquitectura.md`](arquitectura.md). |
 | **Una vista por módulo** (`assets/js/modules/*.js`) registrado en el router | Cada miembro trabaja en sus archivos sin pisar a los demás → menos conflictos en Git. |
 | **Git + GitHub con ramas por persona y PR a `main`** + CI con `node tools/check.js` | El trabajo del agente de IA queda revisable; nada entra en `main` sin pasar los comprobadores (anti-XSS, sintaxis, versiones de caché). |
 | **Desarrollo asistido con opencode y ChatGPT**, con `AGENTS.md` como contrato del agente | Cuatro agentes trabajando en el mismo repo necesitan reglas duras: solo tu zona, check en verde, sin dependencias nuevas. |
-| **Publicación en Netlify** | La aplicación está publicada por HTTPS; la integración desplegada permite preparar una demo accesible desde una URL. |
-| **Luna con Edge Function y Groq, con alternativa local** | La versión actual puede usar IA real mediante una Edge Function; la clave privada se mantiene en secretos del proveedor, no en el cliente. La disponibilidad de red/servicio se debe comprobar antes de cada demo. |
+| **Publicación en Netlify** | La publicación es en Netlify (HTTPS), **no** en GitHub Pages. La URL pública aún no sirve este repo (Issue #51); hasta reconectar el despliegue, la demo se ensaya en local (XAMPP). |
+| **Luna con Edge Function y Groq, con alternativa local** | Luna usa IA real mediante la Edge Function `luna-chat` (valida el JWT y llama a Groq); la clave privada se mantiene en secretos del proveedor, nunca en el cliente. Si la Edge Function falla o no hay sesión, Luna degrada a respuestas locales. La disponibilidad de red/servicio se debe comprobar antes de cada demo. |
 
 ## 3. Decisión 004 · Alcance de la demo v0.1
 
@@ -46,12 +46,13 @@ organizarse y empezar a estudiar.
 ### Decisión y alcance acordado
 
 La v0.1 de la demo prioriza un único recorrido de cuatro pasos, en la URL de
-producción y con datos ficticios de Juan:
+producción —o en local (XAMPP) mientras el despliegue público esté pendiente
+de reconectar, Issue #51— y con datos ficticios de Juan:
 
 1. **Entrar:** iniciar sesión con Supabase y mostrar el panel con objetivo y
    racha.
 2. **Organizar:** crear una tarea y un examen y comprobar que la información
-   persiste al recargar.
+   persiste al recargar (persistencia local hasta cerrar la Issue #53).
 3. **Consultar:** preguntar a Luna qué conviene estudiar y mostrar su respuesta
    contextual con los datos disponibles de Juan.
 4. **Estudiar:** iniciar un pomodoro y mostrar el efecto de una sesión terminada
@@ -64,15 +65,16 @@ presentarlo como una transacción real.
 ### Alcance previsto frente al estado integrado
 
 El alcance anterior describe lo que el equipo acordó enseñar, no afirma que cada
-paso ya esté terminado. Estado contrastado con `main` actualizado el 1/12/2026:
+paso ya esté terminado. Estado contrastado con `main` actualizado el 3/12/2026:
 
 | Parte del alcance | Estado en `main` / cómo comunicarlo |
 |---|---|
-| Login Supabase, RLS y publicación HTTPS en Netlify | Integrados; comprobar la cuenta de demo y el despliegue antes de presentar. |
-| Panel con objetivo/racha (paso 1) y Luna contextual/proactiva (paso 3) | Integrados en la PR #39; ensayar los datos y la respuesta en la URL de producción. |
-| Crear tarea y examen y verificar persistencia (paso 2) | Objetivo de la Issue P2; no darlo por completo hasta comprobar la implementación integrada en `main` y su persistencia en la cuenta demo. |
-| Datos preparados de Juan | La carga de datos tiene cambios en la rama de trabajo del equipo; confirmar que estén fusionados y disponibles en producción antes de depender de ella. |
-| Pomodoro terminado y actualización visible de racha/progreso (paso 4) | El módulo de estudio existe; el resultado concreto de este recorrido debe ensayarse y validarse antes de presentarlo como demostrado. |
+| Login Supabase y publicación en Netlify | Login integrado. La URL pública aún no sirve este repo (Issue #51): hasta reconectar el despliegue, los ensayos se hacen en local (XAMPP). |
+| Persistencia remota por usuario (RLS) | **Pendiente de verificar en la Issue #53.** No afirmar que la persistencia remota funciona hasta cerrarla; mientras tanto, la persistencia demostrada es local. |
+| Panel con objetivo/racha (paso 1) y Luna contextual/proactiva (paso 3) | Integrados en la PR #39; ensayar los datos y la respuesta antes de presentar. |
+| Crear tarea y examen y verificar persistencia (paso 2) | Integrado y comprobado en el ensayo local del 3/12 (ver `docs/demo.md`); la recarga persiste en local. La persistencia remota queda sujeta a la Issue #53. |
+| Datos preparados de Juan | Integrados (`tools/paso4-demo.js`, PR #40); disponibles para el ensayo local. |
+| Pomodoro terminado y actualización visible de racha/progreso (paso 4) | Comprobado en el ensayo local del 3/12 (sesión de 1 min: +XP, racha 0→1). Ensayar de nuevo antes de presentarlo. |
 | Premium | Simulación informativa, sin pago real. |
 
 La tabla es una fotografía del estado de integración a la fecha indicada, no una
