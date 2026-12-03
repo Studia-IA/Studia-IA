@@ -511,7 +511,7 @@
       } else if (f.type === 'minutes') {
         /* Campo de hora nativo: permite cualquier minuto (no solo pasos de 15),
            con teclado numérico y rueda, igual en escritorio y móvil. */
-        input = U.h('input.input', { type: 'time', name: f.name, step: 1 });
+        input = U.h('input.input', { type: 'time', name: f.name });
         input.value = f.value ? String(f.value).slice(0, 5) : '';
       } else {
         input = U.h('input.input', {
