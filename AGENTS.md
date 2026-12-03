@@ -176,6 +176,9 @@ Si no tienes el proyecto clonado y editas desde la web de GitHub:
 
 ## 9. Objetivo actual: la demo del 14 de diciembre (v0.1)
 
+**Estado y pendientes de hoy: `docs/notas-revision.md`, sección final
+"Estado del proyecto" (4/12 tarde). Léela primero: es el punto de partida.**
+
 Estamos preparando la **versión 0.1 enseñable** del producto: una demo en vivo
 de 5 minutos el **lunes 14 de diciembre** donde cada equipo demuestra que el
 producto **funciona de verdad** para un cliente concreto.
