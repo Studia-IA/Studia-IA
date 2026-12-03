@@ -46,7 +46,7 @@
    *        wide, onOpen })
    */
   function modal(opts) {
-    var root = document.getElementById('modalRoot');
+    var root = document.getElementById('modalRoot') || document.body;
     var backdrop = U.h('div.modal-backdrop');
     var box = U.h('div.modal' + (opts.wide ? '.modal--wide' : ''));
 

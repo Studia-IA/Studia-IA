@@ -175,6 +175,10 @@
       var uid = (user && user.id) || null;
       if (uid === lastUid) return;
       lastUid = uid;
+      /* Con sesión activamos el adaptador Supabase; al cerrarla, local.
+         Si no se hace, los datos se quedan solo en el navegador y no
+         sincronizan con la cuenta (issue #53). */
+      if (Studia.db && Studia.db.use) Studia.db.use(uid ? 'supabase' : 'local');
       readyPromise = null;
       status = 'loading';
       if (!uid) {

@@ -175,8 +175,13 @@
     COLLECTIONS: COLLECTIONS,
     KEY: KEY,
     get adapter() { return adapter; },
-    /** Cambia de backend de persistencia (local ↔ supabase). */
+    /** Cambia de backend de persistencia (local ↔ supabase).
+        Con 'auto' decide según la sesión: con usuario, Supabase. */
     use: function (name) {
+      if (name === 'auto') {
+        var conSesion = !!(Studia.auth && Studia.auth.user && Studia.auth.user());
+        name = conSesion ? 'supabase' : 'local';
+      }
       adapter = name === 'supabase' ? supabaseAdapter : localAdapter;
       return adapter;
     },
