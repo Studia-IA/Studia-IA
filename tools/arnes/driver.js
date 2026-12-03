@@ -204,7 +204,7 @@ Harness.prototype.start = function (opts) {
     }
   }).then(function () {
     dbg('esperando app...');
-    return self.waitForApp();
+    return opts.waitForLogin ? self.waitForLogin() : self.waitForApp();
   }).then(function () {
     dbg('app lista, setVisible');
     return self.setVisible(true);
@@ -227,6 +227,20 @@ Harness.prototype.waitForApp = function () {
     });
   }
   return guard();
+};
+
+Harness.prototype.waitForLogin = function () {
+  var self = this;
+  var t0 = Date.now();
+  function poll() {
+    return self.eval_("(function(){var r=document.getElementById('loginScreen');return !!(r && !r.hidden && r.querySelector('.login-screen__form'));})()")
+      .then(function (ready) {
+        if (ready) return true;
+        if (Date.now() - t0 > 25000) throw new Error('no apareció el formulario de acceso');
+        return sleep(100).then(poll);
+      });
+  }
+  return poll();
 };
 
 Harness.prototype.eval_ = function (expression) {

@@ -307,6 +307,7 @@
 
       if (!skipSession) {
         var info = result.streak;
+        launchConfetti();
         ui.toast('¡Sesión completada! +' + result.xp + ' XP · racha de ' + info.current + ' días', 'success', 4200);
         notifyUser('Sesión de estudio completada', 'Has estudiado ' + p.work + ' minutos. Racha: ' + info.current + ' días.');
         checkMilestones(info);
@@ -352,6 +353,77 @@
         });
       }
     });
+  }
+
+  /* ---------------- Confeti (J2) ----------------
+     Ráfaga de celebration al cerrar un pomodoro de enfoque. Divs con
+     requestAnimationFrame: sin librerias, sin canvas, y los nodos quedan
+     localizados bajo #confettiBurst para poder comprobarlos desde los
+     tests. Auto-limpieza al acabar. */
+  var CONFETTI_COLORS = ['var(--brand-500)', 'var(--violet-500)', 'var(--mint-500)', 'var(--amber-500)', 'var(--rose-500)', 'var(--sky-500)'];
+  var CONFETTI_N = 34;
+  var CONFETTI_MS = 720;
+  var confettiRaf = null;
+
+  function confettiSupported() {
+    /* El usuario pidio menos movimiento (o el navegador no lo sabe preguntar):
+       no se celebra con animaciones. */
+    return !(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function launchConfetti() {
+    if (!confettiSupported()) return;
+    stopConfetti();
+    var layer = U.h('div#confettiBurst', {
+      'aria-hidden': 'true',
+      style: { position: 'fixed', inset: '0', zIndex: '60', pointerEvents: 'none', overflow: 'hidden' }
+    });
+    var pieces = [];
+    for (var i = 0; i < CONFETTI_N; i++) {
+      var el = U.h('span.confetti-piece', {
+        style: {
+          position: 'absolute', left: (46 + (i % 8) * 1.2) + '%', top: '44%',
+          width: (6 + (i % 3) * 3) + 'px', height: (8 + (i % 4) * 2) + 'px',
+          background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          borderRadius: i % 5 === 0 ? '50%' : '2px',
+          opacity: '0.95', willChange: 'transform'
+        }
+      });
+      layer.appendChild(el);
+      var ang = Math.random() * Math.PI * 2;
+      var vel = 140 + Math.random() * 200;
+      pieces.push({
+        el: el, x: 0, y: 0, rot: Math.random() * 360,
+        vx: Math.cos(ang) * vel * (i % 2 ? 1 : -0.8),
+        vy: Math.sin(ang) * vel - 240 - Math.random() * 120,
+        vr: (Math.random() - 0.5) * 720
+      });
+    }
+    document.body.appendChild(layer);
+    var t0 = Date.now();
+    function frame() {
+      var now = Date.now();
+      var dt = Math.min(0.05, (now - last) / 1000);   /* piti a la primera visita de pestana */
+      last = now;
+      var p = (now - t0) / CONFETTI_MS;
+      if (p >= 1) { stopConfetti(); return; }
+      for (var j = 0; j < pieces.length; j++) {
+        var pc = pieces[j];
+        pc.vy += 620 * dt;                            /* gravedad */
+        pc.x += pc.vx * dt; pc.y += pc.vy * dt; pc.rot += pc.vr * dt;
+        pc.el.style.transform = 'translate(' + pc.x.toFixed(1) + 'px,' + pc.y.toFixed(1) + 'px) rotate(' + pc.rot.toFixed(0) + 'deg)';
+        pc.el.style.opacity = (0.95 * (1 - p)).toFixed(2);
+      }
+      confettiRaf = requestAnimationFrame(frame);
+    }
+    var last = t0;
+    confettiRaf = requestAnimationFrame(frame);
+  }
+
+  function stopConfetti() {
+    if (confettiRaf) { cancelAnimationFrame(confettiRaf); confettiRaf = null; }
+    var old = document.getElementById('confettiBurst');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
   }
 
   function beep() {
@@ -884,7 +956,9 @@
   Studia.modules.study = {
     init: init, render: render,
     state: function () { return timer; },
-    setMode: setMode, start: start, pause: pause, reset: reset
+    setMode: setMode, start: start, pause: pause, reset: reset,
+    /* usado solo por el arnes (T11): lanzar la celebracion sin cerrar ronda */
+    launchConfetti: launchConfetti
   };
   Studia.router.register('study', {
     title: 'Estudio',

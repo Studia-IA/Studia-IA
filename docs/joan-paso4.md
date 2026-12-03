@@ -42,8 +42,8 @@ sobrescribe el estado.
 | 3:15–3:30 | Señalo el anillo con **01:00**, la asignatura **Mecánica** y la tarea **"Problemas de cinemática"** asociadas. | "La app le apunta la asignatura y la tarea de la sesión, así el esfuerzo queda ligado a algo concreto. Y si en mitad Juan cambia de idea, no pasa nada: la ronda se marca con la tarea con la que empezó." |
 | 3:30–3:40 | Clic en **Empezar**. El chip del temporizador aparece arriba a la derecha. | "Y le damos a Empezar." |
 | 3:40–4:20 | **Mientras corren los 60 s:** recargar la página con el pomodoro en marcha para enseñar que **sigue contando** (continúa con el tiempo real restante, no se reinicia). De fondo, en voz alta: | "Un minuto de reloj, y esto no es relleno: es la prueba de que Juan puede cerrar la pestaña, perderla, y al volver su sesión sigue ahí. Con el pomodoro de 25 minutos reales esto es lo mismo, solo que más largo." |
-| 4:20–4:40 | El pomodoro termina solo: **beep** + toast *"¡Sesión completada! +16 XP · racha de 3 días"*. Enseño el toast y la tarjeta **"Sesiones de hoy"** (1 sesión · 1 min). | "Suena el aviso, le suma la sesión y la racha sube de 2 a 3. Esto es lo que faltaba en las otras apps que probó: ver que el esfuerzo de hoy cuenta." |
-| 4:40–4:55 | Voy al **Panel** (o a **Progreso**): objetivo diario ha subido (1/120 min), racha 3, nivel/XP. Clic a **"Progreso"** para ver la barra del mapa de calor de hoy. | "Y aquí lo ve entero: objetivo de hoy, racha y mapa de calor. El ciclo está cerrado: organizar → preguntar → estudiar → ver el resultado." |
+| 4:20–4:40 | El pomodoro termina solo: **beep** + **confeti** + toast *"¡Sesión completada! +16 XP · racha de 3 días"*. Enseño el toast y la tarjeta **"Sesiones de hoy"** (1 sesión · 1 min). | "Suena el aviso, celebra la sesión y le suma la racha de 2 a 3. Esto es lo que faltaba en las otras apps que probó: ver que el esfuerzo de hoy cuenta." |
+| 4:40–4:55 | Voy al **Panel** (o a **Progreso**): la tarjeta **"Hoy"** marca **1 min** y debajo "1 / 120 min del objetivo de hoy"; racha 3, XP 421. Clic a **"Progreso"** para ver la barra del mapa de calor de hoy. | "Y aquí lo ve entero: hoy ya suma, objetivo, racha y mapa de calor. El ciclo está cerrado: organizar → preguntar → estudiar → ver el resultado." |
 | 4:55–5:00 | Frase de cierre y relevo al cierre de Alex/Héctor. | "Eso es Studia-IA en 5 minutos: de no saber por dónde empezar a ver tu progreso. ¿Preguntas?" |
 
 ## Frase de relevo si el pomodoro se adelanta o se atrasa
@@ -60,20 +60,35 @@ sobrescribe el estado.
 
 - [ ] Chip del temporizador visible durante la ronda (topbar).
 - [ ] Recarga a mitad: sigue corriendo, **no** duplica sesión al terminar.
-- [ ] Toast con `+16 XP · racha de 3 días` visible 4 s.
+- [ ] Toast con `+16 XP · racha de 3 días` visible 4 s, con ráfaga de confeti
+      (~0,7 s; no sale con `prefers-reduced-motion: reduce`).
 - [ ] "Sesiones de hoy": 1 sesión · Pomodoro · 1 min.
 - [ ] Panel: racha 3, objetivo 1/120 min, XP 421 (nivel 4).
-- [ ] Progreso: mapa de calor con el día de hoy activo.
+- [ ] Progreso: la tarjeta **"Hoy"** abre la rejilla con "1 min · 1 / 120 min del
+      objetivo de hoy"; mapa de calor con el día de hoy activo.
 - [ ] Con **Foco a 25 min** (configuración real): el botón "Continuar" aparece
       tras recargar (no "Empezar").
 - [ ] Móvil: a 360/390 px el anillo y las pestañas de modo caben sin scroll
       horizontal (lo cubre `tools/arnes/mobile.test.js`, 34/34).
 
+## Límites del pomodoro en la v0.1 (alcance, no fallos)
+
+Decidido el 1 dic tras el primer ensayo:
+
+- **El foco se ajusta en minutos enteros** (1–90): no hay 2:30. Para la demo
+  basta con 1 min. Un formato `mm:ss` requeriría cambiar el units del `store`
+  (cosas de Héctor) sin beneficio para el recorrido; queda para después.
+- **La sesión solo se registra al completar el pomodoro**: si reseteas o
+  cambias de modo a mitad, el tiempo transcurrido **no cuenta** (0 min). Es
+  un comportamiento deliberado: el pomodoro promete ciclos cerrados, no un
+  cronómetro. Queda anotado como mejora futura (registrar el tiempo real
+  abandonado ≥ 1 min) para el sprint siguiente.
+
 ## Registro de ensayos
 
 | Fecha | Tiempo real del bloque | Qué ha fallado / ajustado |
 |---|---|---|
-| _(pendiente del 1er ensayo)_ | | |
+| 1 dic 2026 | ~90 s | Ensayo completado: todo funciona. Detectados dos límites de alcance (minutos enteros, tiempo abandonado no cuenta) → ver sección "Límites". Anotar el tiempo exacto en el próximo ensayo. |
 
 ## Plan B (propio del paso 4)
 
