@@ -1,91 +1,179 @@
-# Studia-IA — Ficha del proyecto v1
+# Studia-IA
 
-**Equipo:** Héctor (coordinación y Luna IA), Alex (tareas, asignaturas, comunidad y premium), Joan (estudio y progreso), Carles (calendario y horarios).
-Roles y reglas de trabajo: [`docs/equipo.md`](docs/equipo.md) · Por qué esta idea y con qué la construimos: [`docs/decisiones.md`](docs/decisiones.md) · Entrevistas de validación: [`docs/entrevistas/`](docs/entrevistas/)
+Studia-IA es una aplicación web para ayudar a estudiantes de ciclos formativos a
+organizar tareas y exámenes, planificar el estudio y recibir orientación de
+Luna, un asistente conectado a IA. La demo de la versión 0.1 se centra en **Juan**,
+un estudiante de 19 años de grado medio de Mecánica que procrastina y se agobia
+cuando no sabe por dónde empezar.
 
-**Fecha:** 03/11/2026 (v1; ficha inicial v0: 27/10/2026)
+**Estado de la documentación:** 1 de diciembre de 2026 · **Demo prevista:** 14 de
+diciembre de 2026.
 
-## 1. El problema (en una frase)
+## Aplicación pública
 
-Los estudiantes pierden tiempo y se agobian al estudiar porque procrastinan y no saben cómo organizarse ni cómo repasar los contenidos de forma eficaz.
+- **URL pública de producción verificada:**
+  <https://studia-ai.netlify.app>.
+- **Verificación (1/12/2026):** la página devuelve la aplicación Studia-IA (shell
+  de la app con la navegación de Panel, Luna, Tareas, Asignaturas, Calendario,
+  Horario, Estudio y Progreso). Se comprobó la identidad del sitio, no el inicio
+  de sesión ni el recorrido completo autenticado.
+- **Importante:** <https://studia-ia.netlify.app> (con «ia») sirve otra aplicación,
+  «Studia.app», un generador de quizzes con Claude AI. No es el dominio de
+  producción de este proyecto.
+- Panel de gestión de Netlify (acceso del equipo):
+  <https://app.netlify.com/projects/studia-ia>.
 
-## 2. Para quién (el primer cliente)
+La respuesta permite identificar el sitio de producción, pero no confirma que
+Auth y el recorrido completo funcionen; hay que ensayarlos antes de la demo y
+mantener sincronizada la URL de [`docs/demo.md`](docs/demo.md).
 
-Nuestro primer cliente es **Juan**, un joven que estudia un grado medio de Mecánica. Procrastina mucho porque utiliza métodos tradicionales de estudio. Cuando se sienta a revisar los apuntes, se agobia porque no tiene claro qué está repasando, qué debe aprender ni cómo organizar el estudio.
+## Funcionalidades y alcance
 
-## 3. Cómo lo resuelve hoy (la alternativa actual)
+El repositorio contiene actualmente:
 
-Juan utiliza apuntes, libros y métodos tradicionales, como releer y memorizar los contenidos. Sin embargo, le cuesta mantener la concentración, organizarse y comprobar si realmente está entendiendo lo que estudia.
+- **Integrado en el código:** autenticación por email con Supabase, persistencia
+  por usuario protegida con Row Level Security (RLS), panel, tareas, asignaturas,
+  calendario/horario, sesiones de estudio y vistas de progreso.
+- **Luna:** llamada a Groq mediante la Edge Function `luna-chat` de Supabase; la
+  clave privada de Groq permanece en los Secrets del servidor. Hay un motor
+  local alternativo si la llamada remota no está disponible. Luna no interpreta
+  apuntes subidos ni es un sistema RAG.
+- **Preparación de demo:** panel y Luna del recorrido (PR #39), pomodoro
+  configurable y carga de datos ficticios de Juan (PR #40). El recorrido completo
+  debe ensayarse en una instancia que esté realmente desplegada antes de
+  declararlo validado.
+- **Simulado/no comercial:** Premium no procesa pagos; el plan y el acceso
+  Premium no equivalen a una suscripción cobrada. No se ofrece checkout.
+- **Fuera del alcance actual:** RAG sobre apuntes, sincronización con Google o
+  Outlook, panel de administración para usuarios y pagos reales con Stripe.
 
-## 4. Nuestra solución (en una frase)
+La disponibilidad en el repositorio no garantiza que cada función esté
+disponible en la URL pública indicada arriba. El alcance detallado y los estados
+para la presentación están en [`docs/demo.md`](docs/demo.md) y
+[`docs/decisiones.md`](docs/decisiones.md).
 
-Studia-IA es una aplicación web que ayuda a los estudiantes a organizar sus tareas y estudios, planificar su tiempo y repasar los contenidos con la ayuda de un asistente inteligente.
+## Tecnologías y arquitectura
 
-## 5. Modelo de ingresos
+- **Frontend:** HTML, CSS y JavaScript clásico organizado en IIFE bajo
+  `window.Studia`; módulos por vista y rutas hash. No usa framework ni proceso de
+  compilación.
+- **SDK:** cliente JavaScript de Supabase cargado desde CDN. La aplicación
+  también requiere conexión a Internet para Auth, base de datos y servicios
+  remotos.
+- **Backend y datos:** Supabase Auth y PostgreSQL. El estado de la aplicación se
+  guarda como JSON por usuario; RLS limita el acceso a la fila del usuario
+  autenticado.
+- **Asistente:** Supabase Edge Function `luna-chat` valida el JWT y llama al
+  modelo `openai/gpt-oss-20b` a través de Groq. `GROQ_API_KEY` es un secreto del
+  servidor y no debe añadirse al frontend ni al repositorio.
+- **Publicación:** Netlify sirve los archivos estáticos por HTTPS; el despliegue
+  está configurado para publicarse al fusionar cambios en `main`. La URL de
+  producción identificada es `https://studia-ai.netlify.app` (verificación del
+  sitio detallada arriba).
+- **Calidad/CI:** GitHub Actions ejecuta `.github/workflows/ci.yml` en cada `push`
+  y cada `pull_request`. El workflow usa Ubuntu, hace checkout del repositorio,
+  configura Node.js 20 y ejecuta `node tools/check.js`. Ese chequeo cubre sintaxis,
+  rutas, versiones, iconos y anti-XSS; no es una prueba E2E del recorrido.
+  `tests.html` contiene pruebas adicionales que se ejecutan en el navegador.
 
-- **Quién paga:** los estudiantes que quieran utilizar las funciones avanzadas.
-- **Por qué paga:** para organizar mejor su estudio, ahorrar tiempo y aprovechar herramientas adicionales de aprendizaje.
-- **Cómo y cuánto:** modelo freemium, con funciones básicas gratuitas y una suscripción Premium propuesta de 4,99 €/mes.
+La URL de Supabase y su `anon key` son configuración pública del cliente; la
+seguridad de los datos depende de RLS. Nunca publiques `service_role`, claves de
+Groq, contraseñas ni tokens de usuarios.
 
-### Las cuentas del mantenimiento
+## Requisitos
 
-Estimación inicial para una versión web sencilla:
+- Git para clonar el repositorio.
+- XAMPP con Apache (o un servidor web estático equivalente) para ejecutar la
+  aplicación local. **No se debe abrir `index.html` con `file://`**: el inicio de
+  sesión requiere un origen HTTP.
+- Navegador moderno y conexión a Internet para iniciar sesión y usar Supabase y
+  Luna remota.
+- Node.js **20 o superior**, únicamente para ejecutar `tools/check.js` desde la
+  terminal. No hay `npm install` ni dependencias locales que instalar.
 
-- **Servidor y alojamiento:** 0 €/mes usando alojamiento estático gratuito.
-- **Dominio propio:** aproximadamente 2–4 €/mes, según proveedor y renovación.
-- **Base de datos:** 0 €/mes mientras sea suficiente un plan gratuito.
-- **IA mediante API:** presupuesto estimado de 10 €/mes para empezar, dependiendo del uso.
-- **Otros costes:** 0 € inicialmente, sin contar posibles gastos adicionales.
+## Clonar y ejecutar en local
 
-**Coste mensual estimado:** 12–14 €.
+1. Instala e inicia Apache desde XAMPP.
+2. Abre una terminal en la carpeta `htdocs` de XAMPP y clona el repositorio:
 
-Para hacer los cálculos, tomamos como referencia un coste de 14 €/mes.
+   ```bash
+   git clone https://github.com/Studia-IA/Studia-IA.git
+   ```
 
-- **Opción 1 — Suscripción Premium:** 4,99 €/mes. Descontando una comisión orientativa de Stripe del 1,5 % + 0,25 €, quedarían aproximadamente 4,66 € por suscriptor. Necesitaríamos **3 suscriptores** para cubrir 14 €.
-- **Opción 2 — Paquetes de créditos de IA:** paquetes de 1,99 €. Con la misma comisión orientativa, quedarían aproximadamente 1,71 € por paquete. Necesitaríamos **9 paquetes al mes**.
-- **Opción 3 — Patrocinio:** un patrocinador que aportase 15 €/mes cubriría los costes estimados.
+3. Abre <http://localhost/Studia-IA/> en el navegador. Si has clonado con otro
+   nombre de carpeta, sustituye `Studia-IA` en la URL por ese nombre.
+4. Inicia sesión o crea una cuenta de prueba. La autenticación y los redirects
+   dependen de la configuración del proyecto Supabase; usa únicamente cuentas
+   de prueba y no compartas credenciales.
 
-Estas cifras son orientativas y deben comprobarse con las tarifas reales de cada proveedor. Actualmente, la demo utiliza almacenamiento local y no necesita una API externa para funcionar.
+No se ejecuta una compilación y no hace falta instalar paquetes. Para abrir las
+pruebas del núcleo en el navegador, visita
+<http://localhost/Studia-IA/tests.html>.
 
-## 6. El MVP: lo mínimo que alguien usaría
+## Comprobaciones
 
-1. Crear y gestionar tareas y asignaturas.
-2. Organizar exámenes, horarios y sesiones de estudio mediante el calendario.
-3. Utilizar a Luna, el asistente de Studia-IA, para recibir ayuda con la organización y el estudio.
+Desde la carpeta del repositorio:
 
-**Lo que NO hacemos en la primera versión:**
+```bash
+node --version          # debe ser v20 o superior para las herramientas
+node tools/check.js     # sintaxis, rutas, versiones, iconos y anti-XSS
+```
 
-- Crear una aplicación móvil nativa.
-- Implementar pagos reales o suscripciones.
-- Desarrollar un sistema completo de registro e inicio de sesión.
-- Integrar una API externa de IA sin haber validado primero la utilidad del producto.
-- Añadir muchas funciones nuevas antes de comprobar que las actuales funcionan correctamente.
+`tests.html` contiene pruebas en navegador de piezas del núcleo. El chequeo de
+Node no sustituye el ensayo manual del recorrido de login, tarea/examen, Luna y
+pomodoro en la instancia que se vaya a presentar. El workflow CI actual no
+ejecuta pruebas E2E; no se documentan como integradas.
 
-## 7. Validación esta semana
+## Responsabilidades del equipo
 
-- Enseñar la demo a cinco estudiantes, incluyendo estudiantes de ciclos formativos.
-- Preguntarles cómo organizan sus tareas y cómo estudian actualmente.
-- Pedirles que prueben a crear una tarea, organizar un examen y planificar una sesión de estudio.
-- Comprobar si entienden cómo utilizar la aplicación y si les ayuda a organizarse.
-- Objetivo inicial: que al menos cuatro de cinco reconozcan el problema y que tres de cinco quieran volver a utilizarla.
+Reparto de la v0.1 para la demo del 14 de diciembre:
 
-Estos números son objetivos de validación, no resultados obtenidos todavía.
+| Persona | Responsabilidades principales |
+|---|---|
+| **Héctor** | Coordinación, `index.html`, `main.js`, núcleo, Supabase, arquitectura, panel y Luna. |
+| **Carles** | Tareas, eventos, calendario y horario; creación de tarea/examen y datos demo de Juan. |
+| **Joan** | Pomodoro, estudio, progreso y racha; validación de su pieza. |
+| **Alex** | Documentación, README, pruebas/UI, plantillas y validación de entrega. |
 
-## 8. El mayor riesgo (y cómo lo comprobaremos esta semana)
+Las asignaciones detalladas y revisores por Issue están en
+[`docs/roles-y-tareas.md`](docs/roles-y-tareas.md). Los cambios se integran por
+Pull Request revisado; no se trabaja directamente sobre `main`.
 
-El principal riesgo es que los estudiantes prueben Studia-IA una vez, pero no vuelvan a utilizarla, o que Luna no les aporte suficiente ayuda para estudiar.
+## Modelo de ingresos y costes estimados
 
-Lo comprobaremos observando cómo utilizan la demo, preguntándoles qué funciones les resultan útiles y proponiéndoles que vuelvan a utilizarla durante varios días. Después recogeremos sus opiniones para decidir qué debemos mejorar.
+El modelo propuesto es freemium: funciones básicas gratuitas y una suscripción
+Premium orientativa de **4,99 €/mes**. La suscripción, Stripe y cualquier cobro
+son propuestas; **no están implementados ni se está cobrando**.
 
-## Tecnologías y herramientas
+Estimación preliminar mensual conservada del plan de negocio (no es factura ni
+coste real medido):
 
-- HTML, CSS y JavaScript.
-- Git y GitHub para gestionar el código.
-- Visual Studio Code y OpenCode para desarrollar.
-- ChatGPT como apoyo durante el desarrollo.
-- Almacenamiento local del navegador mediante `localStorage`.
-- Posible integración futura con Supabase y una API externa de IA, pendiente de decidir.
+| Concepto | Estimación inicial |
+|---|---:|
+| Hosting estático (Netlify) | 0 €/mes en nivel gratuito |
+| Supabase | 0 €/mes mientras baste el nivel gratuito |
+| Dominio | 2–4 €/mes en la estimación anterior; comprobar tarifa y renovación. La nota de equipo menciona ~9 € para el registro anual previsto. |
+| Uso de IA | Presupuesto de referencia de 10 €/mes; depende del uso y tarifa real de Groq. |
+| **Total de referencia** | **12–14 €/mes** |
 
-## Objetivo actual
+Con la hipótesis usada anteriormente de 14 €/mes y una comisión orientativa de
+Stripe del 1,5 % + 0,25 €, se estimaron unos **4,66 € netos** por suscriptor de
+4,99 €/mes y **3 suscriptores** para cubrir ese coste. Alternativas exploradas:
+9 paquetes de créditos de 1,99 € (unos 1,71 € netos cada uno, con la misma
+comisión hipotética) o un patrocinio de 15 €/mes. Son cálculos de planificación:
+hay que confirmar comisiones, impuestos, coste del dominio, planes gratuitos y
+precio/consumo real de IA antes de tomar decisiones comerciales.
 
-Conseguir una demo estable, adaptable a móviles y ordenadores, probarla con estudiantes reales y mejorarla a partir de sus opiniones antes de invertir dinero en servicios adicionales.
+## Documentación del proyecto
+
+- [Arquitectura actual](docs/arquitectura.md)
+- [Guion y estado de la demo](docs/demo.md)
+- [Decisiones y alcance del MVP](docs/decisiones.md)
+- [Roadmap v0.1](docs/roadmap.md)
+- [Roles y tareas](docs/roles-y-tareas.md)
+- [Proceso de trabajo para la demo](docs/proceso-demo-14.md)
+- [Configuración y backend](docs/backend.md)
+- [Planes propuestos](docs/planes.md)
+- [Entrevistas de validación](docs/entrevistas/)
+- [Notas de revisión](docs/notas-revision.md)
+- [Pruebas del núcleo](tests.html)
