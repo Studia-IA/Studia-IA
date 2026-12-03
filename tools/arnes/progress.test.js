@@ -45,6 +45,8 @@ function progressProbe() {
   return '(function(){' +
     'var store = Studia.store, U = Studia.utils;' +
     'var today = U.today();' +
+    'var goal = store.get().settings.dailyGoal || 120;' +
+    'var minsToday = store.minutesOn(today);' +
     'var range = 30;' +
     'Array.prototype.forEach.call(document.querySelectorAll("#appMain .segmented button"), function (b) {' +
     '  if (b.className.indexOf("is-active") !== -1 && /^\\d+ d$/.test(b.textContent)) range = parseInt(b.textContent, 10);' +
@@ -71,7 +73,10 @@ function progressProbe() {
     '  sessions: store.get().sessions.length,' +
     '  totalRange: total,' +
     '  stats: Array.prototype.map.call(document.querySelectorAll("#appMain .stat__value"), function (x) { return x.textContent; }),' +
+    '  subs: Array.prototype.map.call(document.querySelectorAll("#appMain .stat .tiny"), function (x) { return x.textContent; }),' +
     '  expected: {' +
+    '    today: minsToday < 60 ? (minsToday || 0) + " min" : U.fmtHours(minsToday),' +
+    '    goalSub: minsToday >= goal ? "Objetivo diario cumplido" : String(minsToday) + " / " + String(goal) + " min del objetivo de hoy",' +
     '    total: total < 60 ? (total || 0) + " min" : U.fmtHours(total),' +
     '    streak: info.current + " días",' +
     '    level: "Nivel " + lvl.level,' +
@@ -87,7 +92,8 @@ function progressProbe() {
     '  weekdayBars: weekday ? weekday.querySelectorAll(".progress__bar").length : -1,' +
     '  rewardsBadge: rewardsCard ? (rewardsCard.querySelector(".badge") || {}).textContent : null,' +
     '  emptyTexts: (text.match(/Aún no hay sesiones en este periodo/g) || []).length,' +
-    '  nan: /NaN|undefined|Infinity/.test(text)' +
+    '  nan: /NaN|undefined|Infinity/.test(text),' +
+    '  hasTodayLabel: text.indexOf("Hoy") !== -1' +
     '});' +
   '})()';
 }
@@ -187,11 +193,13 @@ function run() {
       .then(function () { return read(h, progressProbe()); })
       .then(function (p) {
         check('0 sesiones · store vacio', p.sessions === 0, p.sessions);
-        check('0 sesiones · el total sale en minutos ("0 min")', p.stats[0] === '0 min', p.stats);
+        check('0 sesiones · la tarjeta Hoy abre la rejilla y marca 0 min', p.stats[0] === '0 min' && p.hasTodayLabel, p.stats);
+        check('0 sesiones · Hoy subtexto con objetivo pendiente', p.subs[0] === p.expected.goalSub, { got: p.subs[0], exp: p.expected.goalSub });
+        check('0 sesiones · el total sale en minutos ("0 min")', p.stats[1] === '0 min', p.stats);
         check('0 sesiones · sin linea ni barras', p.lines === 0 && p.bars === 0, p);
         check('0 sesiones · avisos de estado vacio', p.emptyTexts >= 3, p.emptyTexts);
         check('0 sesiones · mapa de calor completo (16x7)', p.heatCells === 112 && p.heatLevel === 0, p);
-        check('0 sesiones · racha y nivel a cero', p.stats[2] === '0 días' && p.stats[3] === 'Nivel 1', p.stats);
+        check('0 sesiones · racha y nivel a cero', p.stats[3] === '0 días' && p.stats[4] === 'Nivel 1', p.stats);
         check('0 sesiones · hitos sin reclamar', p.rewardsBadge === p.expected.rewardsBadge, { got: p.rewardsBadge, exp: p.expected.rewardsBadge });
         check('0 sesiones · sin NaN/undefined', !p.nan, p);
       })
@@ -207,9 +215,11 @@ function run() {
       .then(function () { return goto(h, 'progress'); })
       .then(function () { return read(h, progressProbe()); })
       .then(function (p) {
-        check('muchas sesiones · total del rango correcto', p.stats[0] === p.expected.total, { got: p.stats[0], exp: p.expected.total });
+        check('muchas sesiones · la tarjeta Hoy abre la rejilla (sesiones de hoy en el seed)',
+          p.stats[0] === p.expected.today && p.subs[0] === p.expected.goalSub, { got: [p.stats[0], p.subs[0]], exp: [p.expected.today, p.expected.goalSub] });
+        check('muchas sesiones · total del rango correcto', p.stats[1] === p.expected.total, { got: p.stats[1], exp: p.expected.total });
         check('muchas sesiones · racha y nivel coinciden con el store',
-          p.stats[2] === p.expected.streak && p.stats[3] === p.expected.level, { stats: p.stats, exp: p.expected });
+          p.stats[3] === p.expected.streak && p.stats[4] === p.expected.level, { stats: p.stats, exp: p.expected });
         check('muchas sesiones · linea dibujada con puntos', p.lines === 1 && p.dots >= 25, p);
         check('muchas sesiones · una barra por asignatura (incl. sin asignatura)',
           p.bars === p.expected.subjectsInRange && p.bars === 4, { bars: p.bars, exp: p.expected.subjectsInRange });
@@ -245,7 +255,7 @@ function run() {
       .then(function () { return read(h, progressProbe()); })
       .then(function (p) {
         check('acumulado + 90 d · sigue dibujando la linea', p.lines === 1 && p.dots >= 60, { lines: p.lines, dots: p.dots });
-        check('acumulado + 90 d · total del rango correcto', p.stats[0] === p.expected.total, { got: p.stats[0], exp: p.expected.total });
+        check('acumulado + 90 d · total del rango correcto', p.stats[1] === p.expected.total, { got: p.stats[1], exp: p.expected.total });
         check('acumulado + 90 d · sin NaN/undefined', !p.nan, p);
       })
 
@@ -264,11 +274,13 @@ function run() {
         /* Deja el historial intacto pero quita las sesiones de hoy: ayer si
            se estudio, asi que el hero no deberia hablar de 30 dias. */
         return h.eval_('(function(){' +
-          'var U = Studia.utils;' +
-          'Studia.store.update(function (s) {' +
-          '  s.sessions = s.sessions.filter(function (x) { return x.date !== U.today(); });' +
+          'var U = Studia.utils, store = Studia.store;' +
+          'var t = U.today();' +
+          'store.update(function (s) {' +
+          '  s.sessions = s.sessions.filter(function (x) { return x.date !== t; });' +
+          '  if (s.streak.history) { delete s.streak.history[t]; s.streak.history[U.toISO(U.addDays(new Date(), -1))] = 30; }' +
           '});' +
-          'return Studia.store.get().sessions.length;' +
+          'return store.get().sessions.length;' +
         '})()');
       })
       .then(function () { return goto(h, 'dashboard'); })
