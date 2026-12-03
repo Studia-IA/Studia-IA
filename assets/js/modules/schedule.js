@@ -531,7 +531,7 @@
            para clases que cruzan la medianoche. */
         input = U.h('input.input', { type: 'time', name: f.name });
         input.value = f.value ? String(f.value).slice(0, 5) : '';
-        if (f.value === 'end') {
+        if (f.name === 'end') {
           var wrapM = U.h('div.col.gap-1', [input]);
           var chk = U.h('input', { type: 'checkbox', id: 'tt-next-end', style: { accentColor: 'var(--brand-500)' } });
           chk.checked = !!c.endNextDay;
