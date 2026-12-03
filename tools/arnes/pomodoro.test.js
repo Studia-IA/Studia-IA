@@ -313,7 +313,47 @@ Harness.prototype.reloadHidden = function () {
     });
   });
 
-  /* ---------- T10: cerrar la app a mitad de ENFOQUE ---------- */
+      /* ---------- T11 ---------- */
+  /* El confeti dura ~720 ms de tiempo REAL (el reloj simulado no lo
+     acelera): se lanza a traves del hook de estudio y se muestrea cada
+     50 ms; si no, el sondeo de 120 ms se perderia la rafaga. */
+  test('T11 · confeti al terminar el enfoque y limpieza', function () {
+    return fresh({ work: 30, short: 5, long: 5, cycle: 4 }).then(function (h) {
+      return h.eval_('(function(){ window.__confettiSeen = 0; setInterval(function(){ if (document.getElementById("confettiBurst")) window.__confettiSeen++; }, 50); return 1; })()')
+        .then(function () { return h.eval_('(function(){ Studia.modules.study.launchConfetti(); return 1; })()'); })
+        .then(function () { return sleep(300); })
+        .then(function () { return h.eval_('window.__confettiSeen'); })
+        .then(function (seen) {
+          check('el confeti aparece al lanzarse', seen >= 1, { seen: seen });
+          return sleep(900).then(function () { return h.eval_("!document.getElementById('confettiBurst')"); });
+        })
+        .then(function (limpio) {
+          check('el confeti se limpia solo', limpio === true, limpio);
+          return h.stop('T11');
+        });
+    });
+  });
+
+  /* ---------- T12 ---------- */
+  test('T12 · sin confeti cuando el usuario pide menos movimiento', function () {
+    return fresh({ work: 5, short: 5, long: 5, cycle: 4 }).then(function (h) {
+      return h.eval_("(function(){ window.__rmq = { matches: true, addEventListener: function(){} }; var mm = window.matchMedia; window.matchMedia = function (q) { return (/reduced-motion/.test(q) ? window.__rmq : mm.call(window, q)); }; return 1; })()")
+        .then(function () { return h.eval_('(function(){ window.__confettiSeen = 0; setInterval(function(){ if (document.getElementById("confettiBurst")) window.__confettiSeen++; }, 50); return 1; })()'); })
+        .then(function () { return h.eval_('__CLOCK.speed(600)'); })
+        .then(function () { return h.eval_('Studia.modules.study.start()'); })
+        .then(function () { return h.waitTimer('t.mode==="short" || t.mode==="long"'); })
+        .then(function (b) {
+          check('el enfoque termino igualmente', !!b, b);
+          return sleep(1200).then(function () { return h.eval_('window.__confettiSeen'); });
+        })
+        .then(function (seen) {
+          check('con prefers-reduced-motion no hay confeti', seen === 0, { seen: seen });
+          return h.stop('T12');
+        });
+    });
+  });
+
+/* ---------- T10: cerrar la app a mitad de ENFOQUE ---------- */
   /* Reloj real con ronda de 3 s (0.05 min): se oculta a mitad, se deja
      vencer fuera y se recarga. Al volver debe contar UNA sola sesion y
      pasar a descanso sin consumirlo dos veces. */
