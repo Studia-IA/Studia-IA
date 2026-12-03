@@ -842,7 +842,6 @@
             showError(form, 'Cuenta creada. Confirma el email (en cuanto lo activemos) y entra.');
             return;
           }
-          if (ui.toast) ui.toast('Cuenta creada: bienvenido a Studia-IA', 'success');
         }
         /* onAuthStateChange mostrará la app al haber sesión */
       }).catch(function (err) {

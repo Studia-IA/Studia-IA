@@ -3,7 +3,8 @@
 **Demo:** lunes 14 de diciembre de 2026 · **Duración:** 5 minutos  
 **Cliente de referencia:** Juan, 19 años, estudiante de Mecánica. Le cuesta
 empezar a estudiar y organizarse antes de un examen.  
-**URL prevista:** <https://studia-ia.netlify.app>
+**URL de producción:** <https://studia-ai.netlify.app> (comprobada el 4/12: sirve la app, versión 0.5.11).
+Ojo: <https://studia-ia.netlify.app> (con «ia») es **otra aplicación** ajena al proyecto; no la uséis nunca.
 
 > Estado del alcance revisado el 1 de diciembre de 2026. «Implementado» describe
 > lo que está integrado en `main`; no significa que se haya validado ya en un
