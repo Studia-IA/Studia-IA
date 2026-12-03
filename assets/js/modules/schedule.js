@@ -123,11 +123,13 @@
   /* Mover con botones: funciona también en móvil, donde el arrastre HTML5
      no está disponible. Los conflictos se sinalizan en la propia tarjeta
      (clase en rojo + panel de solapamientos) y en el aviso al solapar. */
-  function shiftClass(c, delta, startMin, endMin) {
+  function shiftClass(c, delta) {
+    /* Semana circular: lunes ⇄ domingo. Si el fin de semana está oculto,
+       el hueco del fin de se semana se salta (viernes → lunes). */
     var days = view.showWeekend ? 7 : 5;
     var destino = (c.day + delta + days) % days;
     var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
-    var inicio = U.clamp(U.timeToMinutes(c.start), startMin, Math.max(startMin, endMin - dur));
+    var inicio = U.timeToMinutes(c.start);
     store.updateRow('timetable', c.id, {
       day: destino,
       start: U.minutesToTime(inicio),
@@ -137,9 +139,12 @@
     refresh();
   }
 
-  function slideClass(c, delta, startMin, endMin) {
+  function slideClass(c, delta) {
+    /* Sin tope en el rango visible: mover una clase del borde sigue funcionando.
+       El rango visible ya se calcula sobre TODAS las clases (visibleHoursRange),
+       así que la clase nueva encaja en la rejilla al repintar. */
     var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
-    var inicio = U.clamp(U.timeToMinutes(c.start) + delta, startMin, Math.max(startMin, endMin - dur));
+    var inicio = U.clamp(U.timeToMinutes(c.start) + delta, 0, 1440 - dur);
     store.updateRow('timetable', c.id, {
       day: c.day,
       start: U.minutesToTime(inicio),
@@ -337,19 +342,19 @@
             U.h('span.tt__moves', [
               U.h('button.tt__move', {
                 type: 'button', title: 'Adelantar 15 minutos', 'aria-label': 'Adelantar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15); }
               }, U.icon('chev-down', 'tt__move--flip')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Retrasar 15 minutos', 'aria-label': 'Retrasar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15); }
               }, U.icon('chev-down')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Mover al día anterior', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día anterior',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, -1, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, -1); }
               }, U.icon('chev-left')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Mover al día siguiente', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día siguiente',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, 1, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, 1); }
               }, U.icon('chev-right'))
             ])
           ]);
