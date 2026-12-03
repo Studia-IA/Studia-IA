@@ -93,6 +93,18 @@ function build() {
   html = html.slice(0, i) + '<script src="arnes-stub.js?v=test"></script>' + html.slice(lineEnd + 9);
   fs.writeFileSync(path.join(WWW, 'arnes-stub.js'), STUB);
   fs.writeFileSync(path.join(WWW, 'arnes-sim.js'), fs.readFileSync(path.join(__dirname, 'sim.js')));
+
+  /* config.js de la copia apunta a un dominio inexistente: sin sesion y sin
+     red real, las peticiones de auth a Supabase no cuelgan el arranque
+     (resuelven al instante) y el arnes funciona siempre en modo local.
+     La copia de tmp se regenera en cada build; el repo no se toca.
+     ARNES_REAL_CONFIG=1 deja el config.js original (probar contra Supabase). */
+  if (!process.env.ARNES_REAL_CONFIG) {
+    var cfgPath = path.join(WWW, 'assets', 'js', 'core', 'config.js');
+    var cfg = fs.readFileSync(cfgPath, 'utf8').replace(/https:\/\/[a-z0-9-]+\.supabase\.co/g, 'https://arnes.invalid');
+    fs.writeFileSync(cfgPath, cfg);
+  }
+
   fs.writeFileSync(idx, html);
   console.log('arnes montado en ' + WWW);
 }
