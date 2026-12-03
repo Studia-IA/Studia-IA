@@ -30,7 +30,7 @@ quedado obsoletos.
 | **Una vista por módulo** (`assets/js/modules/*.js`) registrado en el router | Cada miembro trabaja en sus archivos sin pisar a los demás → menos conflictos en Git. |
 | **Git + GitHub con ramas por persona y PR a `main`** + CI con `node tools/check.js` | El trabajo del agente de IA queda revisable; nada entra en `main` sin pasar los comprobadores (anti-XSS, sintaxis, versiones de caché). |
 | **Desarrollo asistido con opencode y ChatGPT**, con `AGENTS.md` como contrato del agente | Cuatro agentes trabajando en el mismo repo necesitan reglas duras: solo tu zona, check en verde, sin dependencias nuevas. |
-| **Publicación en Netlify** | La publicación es en Netlify (HTTPS), **no** en GitHub Pages. La URL pública aún no sirve este repo (Issue #51); hasta reconectar el despliegue, la demo se ensaya en local (XAMPP). |
+| **Publicación en Netlify** | La publicación es en Netlify (HTTPS), **no** en GitHub Pages. La app **sí está desplegada**: la URL correcta es `https://studia-ai.netlify.app` (PR #47); el dominio `studia-ia.netlify.app` es el erróneo al que se refería la Issue #51. |
 | **Luna con Edge Function y Groq, con alternativa local** | Luna usa IA real mediante la Edge Function `luna-chat` (valida el JWT y llama a Groq); la clave privada se mantiene en secretos del proveedor, nunca en el cliente. Si la Edge Function falla o no hay sesión, Luna degrada a respuestas locales. La disponibilidad de red/servicio se debe comprobar antes de cada demo. |
 
 ## 3. Decisión 004 · Alcance de la demo v0.1
@@ -69,7 +69,7 @@ paso ya esté terminado. Estado contrastado con `main` actualizado el 3/12/2026:
 
 | Parte del alcance | Estado en `main` / cómo comunicarlo |
 |---|---|
-| Login Supabase y publicación en Netlify | Login integrado. La URL pública aún no sirve este repo (Issue #51): hasta reconectar el despliegue, los ensayos se hacen en local (XAMPP). |
+| Login Supabase y publicación en Netlify | Login integrado. Desplegado en `https://studia-ai.netlify.app` (dominio correcto, PR #47; `studia-ia.netlify.app` era el dominio erróneo de la Issue #51). Queda pendiente **comprobar en esa URL el recorrido autenticado completo**: disponibilidad pública ≠ recorrido verificado. |
 | Persistencia remota por usuario (RLS) | **Pendiente de verificar en la Issue #53.** No afirmar que la persistencia remota funciona hasta cerrarla; mientras tanto, la persistencia demostrada es local. |
 | Panel con objetivo/racha (paso 1) y Luna contextual/proactiva (paso 3) | Integrados en la PR #39; ensayar los datos y la respuesta antes de presentar. |
 | Crear tarea y examen y verificar persistencia (paso 2) | Integrado y comprobado en el ensayo local del 3/12 (ver `docs/demo.md`); la recarga persiste en local. La persistencia remota queda sujeta a la Issue #53. |
