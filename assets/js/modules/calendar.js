@@ -30,6 +30,9 @@
   var dragMoved = false;
   var suppressClick = false;
 
+  var onResize = null;
+  var lastNarrow = null;
+
   /* ---------------- Datos ---------------- */
   function holidaysMap() {
     var regions = store.get().settings.holidayRegions || [];
@@ -97,7 +100,10 @@
     var wrap = U.h('div', [
       header(),
       U.h('div.grid.grid--split', { style: { '--split': '330px' } }, [
-        view.mode === 'month' ? monthGrid() : agendaList(),
+        U.h('div.col', [
+          view.mode === 'month' ? monthGrid() : agendaList(),
+          view.mode === 'month' && !isNarrow() ? null : dayChips()
+        ]),
         sidePanel()
       ])
     ]);
@@ -174,11 +180,11 @@
       if (cell.iso === view.selected) classes.push('cal__cell--selected');
       if (U.dayIndex(cell.date) >= 5) classes.push('cal__cell--weekend');
 
+      var cellLabel = U.fmtDate(cell.iso, { weekday: true }) + ' · ' + String(cell.date.getDate()).padStart(2, '0') + '/' + String(cell.date.getMonth() + 1).padStart(2, '0') + ' · ' + (evs.length ? evs.length + (evs.length === 1 ? ' evento' : ' eventos') : 'sin eventos');
       var list = U.h('div.cal__events');
       evs.slice(0, 3).forEach(function (e) {
         list.appendChild(U.h('button.cal__event.cal__event--' + e.type, {
           type: 'button',
-          title: e.title,
           draggable: 'true',
           'aria-label': U.fmtDate(cell.iso, { weekday: true }) + ' · abrir «' + e.title + '»',
           onclick: function (ev) {
@@ -205,6 +211,8 @@
 
       var node = U.h('button', {
         class: classes.join(' '),
+        'aria-label': cellLabel,
+        title: cellLabel,
         onclick: function () { view.selected = cell.iso; refresh(); },
         ondragover: function (ev) {
           if (!dragEvent) return;
@@ -238,6 +246,30 @@
     });
 
     return grid;
+  }
+
+  /* En móvil la rejilla va en puntos: esta fila recupera los títulos del día
+     seleccionado, para que no haga falta bajar al panel del día. */
+  function dayChips() {
+    var iso = view.selected;
+    var evs = eventsOf(iso);
+    if (!evs.length) return null;
+    var chips = evs.map(function (e) {
+      var typeBadge = e.type === 'exam' ? 'rose' : e.type === 'class' ? 'sky' : e.type === 'deadline' ? 'amber' : e.type === 'study' ? 'mint' : 'outline';
+      return U.h('button.badge.badge--' + typeBadge + '.cal-day-chip', {
+        type: 'button',
+        title: e.title,
+        'aria-label': TYPES[e.type].label + ' · ' + e.title + (e.start ? ' · ' + e.start.slice(0, 5) : '') + ' · ' + U.fmtDate(iso, { weekday: true }),
+        onclick: function () { openEventForm(e); }
+      }, [
+        U.h('span.dot-color', { style: { background: TYPES[e.type].color } }),
+        e.start ? U.h('span.cal-day-chip__time.mono', e.start.slice(0, 5)) : null,
+        U.h('span.cal-day-chip__title.truncate', e.title)
+      ]);
+    });
+    var rest = evs.length - 3;
+    if (rest > 0) chips.push(U.h('span.badge.badge--outline.cal-day-chip.cal-day-chip--more', '+' + rest));
+    return U.h('div.row.row--wrap.gap-1.cal-day-chips', { style: { padding: '10px 2px 0' } }, chips);
   }
 
   function agendaList() {
@@ -316,7 +348,7 @@
             ]);
           }))
         ]) : null,
-        U.h('div.day-list', evs.length ? evs.map(function (e) {
+        U.h('div.day-list', (evs.length ? evs.map(function (e) {
           return U.h('div.day-item.day-item--' + e.type, [
             U.h('div.grow', [
               U.h('div.day-item__title', e.title),
@@ -334,7 +366,8 @@
           U.h('div.empty__icon', U.icon('calendar')),
           U.h('p.small', 'Sin eventos este día.'),
           U.h('button.btn.btn--primary.btn--sm', { onclick: function () { openEventForm(null, iso); } }, [U.icon('plus'), 'Añadir evento'])
-        ])])
+        ])
+        ]).concat(evs.length ? [U.h('button.btn.btn--ghost.btn--block.btn--sm', { onclick: function () { openEventForm(null, iso); } }, [U.icon('plus'), 'Añadir evento a este día'])] : []))
       ]),
       U.h('div.card', [
         U.h('h3.mb-2', 'Acciones rápidas'),
@@ -351,7 +384,8 @@
   /* ---------------- Formulario de evento ---------------- */
   function openEventForm(existing, defaultDate) {
     var isNew = !existing;
-    var e = existing || { title: '', type: 'study', date: defaultDate || U.today(), start: '', end: '', subjectId: '', location: '', notes: '' };
+    var tipoInicial = (existing && existing.type) || 'study';
+    var e = existing || { title: '', type: tipoInicial, date: defaultDate || '', start: '', end: '', subjectId: '', location: '', notes: '' };
     var subjectOptions = [{ value: '', label: 'Sin asignatura' }].concat(store.get().subjects.map(function (s) {
       return { value: s.id, label: s.name };
     }));
@@ -368,7 +402,7 @@
         { name: 'title', label: 'Título', value: e.title, required: true, placeholder: 'Ej. Examen de Programación' },
         { name: 'type', label: 'Tipo', type: 'select', value: e.type, options: Object.keys(TYPES).map(function (k) { return { value: k, label: TYPES[k].label }; }) },
         { name: 'subjectId', label: 'Asignatura', type: 'select', value: e.subjectId, options: subjectOptions },
-        { name: 'date', label: 'Fecha', type: 'date', value: e.date, required: true },
+        { name: 'date', label: 'Fecha', type: 'date', value: e.date, required: true, hint: 'Obligatoria. Un examen sin fecha no se puede guardar.' },
         { name: 'start', label: 'Hora de inicio', type: 'time', value: e.start || '' },
         { name: 'end', label: 'Hora de fin', type: 'time', value: e.end || '' },
         { name: 'location', label: 'Lugar', value: e.location, placeholder: 'Aula, biblioteca…' },
@@ -453,10 +487,27 @@
     if (main && Studia.router.current() === 'calendar') render(main);
   }
 
+  /* Ancho a partir del cual la rejilla ya muestra los títulos en la celda. */
+  function isNarrow() {
+    return (window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: window.innerWidth <= 720 }).matches;
+  }
+
   function init() {
     store.subscribe(function () {
       if (Studia.router.current() === 'calendar') refresh();
     });
+    if (!onResize) {
+      onResize = function () {
+        if (Studia.router.current() !== 'calendar') return;
+        var narrow = isNarrow();
+        if (narrow === lastNarrow) return;
+        lastNarrow = narrow;
+        var main = document.getElementById('appMain');
+        if (main) render(main);
+      };
+      window.addEventListener('resize', onResize);
+    }
+    lastNarrow = isNarrow();
   }
 
   Studia.modules = Studia.modules || {};
