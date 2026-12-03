@@ -1,10 +1,9 @@
 /* =========================================================
    Studia-IA · tools/arnes/harness.js
-   Copia el repo a tmp y sustituye el arranque de main.js por un
-   stub minimo (chip + init de modulos + router) para poder probar
-   el ciclo de vida del pomodoro sin login ni Supabase.
-   index.html, core/ y los modulos son los originales del repo.
-   Uso: node tools/arnes/harness.js
+   Copia el repo a tmp. Por defecto sustituye main.js por un stub
+   mínimo para las pruebas aisladas de módulos; con --full-app conserva
+   main.js y simula solo autenticación/Luna para el recorrido E2E.
+   Uso: node tools/arnes/harness.js [--full-app]
    ========================================================= */
 'use strict';
 var fs = require('fs');
@@ -77,13 +76,25 @@ var STUB = `
 })(window);
 `;
 
-function build() {
+function build(options) {
+  options = options || {};
   cp.execSync(
     'rm -rf ' + WWW + ' && mkdir -p ' + WWW + ' && ' +
     'tar -C ' + REPO + ' --exclude=.git --exclude=node_modules --exclude=tools/arnes/www -cf - . | tar -C ' + WWW + ' -xf -'
   );
   var idx = path.join(WWW, 'index.html');
   var html = fs.readFileSync(idx, 'utf8');
+  if (options.fullApp) {
+    /* En este modo se conserva main.js y todos los módulos reales. Solo se
+       sustituye la frontera de autenticación y Luna por dobles de prueba. */
+    html = html.replace(/\s*<script>window\.studiaSdkWait[\s\S]*?<\/script>\s*<script type="module">[\s\S]*?<\/script>/, '');
+    html = html.replace(/<script src="assets\/js\/core\/auth\.js[^"]*"><\/script>/,
+      '<script src="tools/arnes/auth-mock.js?v=test"></script>');
+    html = html.replace('</head>', '<script src="tools/arnes/sim.js?v=test"></script></head>');
+    fs.writeFileSync(idx, html);
+    console.log('arnes de recorrido montado en ' + WWW + ' (frontend real; auth y Luna simuladas)');
+    return;
+  }
   html = html.replace('</head>', '<script src="arnes-sim.js?v=test"></script></head>');
   var marker = '<script src="assets/js/main.js';
   var i = html.indexOf(marker);
@@ -109,5 +120,5 @@ function build() {
   console.log('arnes montado en ' + WWW);
 }
 
-if (require.main === module) build();
+if (require.main === module) build({ fullApp: process.argv.indexOf('--full-app') !== -1 });
 module.exports = { build: build, WWW: WWW };
