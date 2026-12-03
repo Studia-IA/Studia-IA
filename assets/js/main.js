@@ -595,7 +595,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.11';
+  var APP_VERSION = '0.5.10';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
@@ -1094,10 +1094,6 @@
 
     var sdkReady = Studia.auth.init().then(function () { return true; }, function () { return false; });
     sdkReady.then(function (ok) {
-      /* Con cliente creado, el adaptador de persistencia se decide según
-         la sesión: con usuario, Supabase (issue #53). Los cambios de
-         sesión siguientes los cubre store.watchAuth. */
-      Studia.db.use('auto');
       if (!ok) {
         clearTimeout(t);
         hideBoot();
