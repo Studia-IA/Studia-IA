@@ -104,3 +104,78 @@ donde el alta nueva no daba ninguna señal (ahora mismo la app solo "aparece").
 Lo probé en la rama `hector-toasts-j4` (check verde); no la fusiono yo para que
 no parezca que te meto en tu tarea: dime si la quieres en un PR tuyo o la abro
 yo como J4 delegada. Tú decides la autoría.
+
+---
+
+## Estado del proyecto · véspera de la sesión del 4/12 (tardor) — Héctor
+
+> **Esto es lo que debe leer primero cualquier agente que abra una conversación
+> nueva el 5/12 o después.** Resume dónde estamos y qué queda. La rúbrica manda
+> (pesos en `docs/roadmap.md`).
+
+### Lo que ya está cerrado y en verde (no reabrir)
+
+- **Persistencia Supabase real**: fix #53 (PR #58) → login escribe en la tabla
+  `state` y otro dispositivo lo lee. Comprobado con dos Chrome. Netlify
+  (#51/#59) funciona: `https://studia-ai.netlify.app` sirve la app al fusionar
+  a `main` (¡con «ai»! la de «ia» es otra web; no la toquéis).
+- **CI**: `check` + **E2E del recorrido 38/38** en cada push (job `e2e-mvp` de
+  la #55; requiere servir la copia con `ARNES_WWW`, no `ARNES_ROOT` →
+  corregido). `tests.html` 21/21.
+- **Paso 4 de la demo**: confeti (respeta `prefers-reduced-motion`) + tarjeta
+  "Hoy" con objetivo diario (#54 de Joan, fusionada).
+- **Horario del Carles**: madrugada (`endNextDay`), selector de hora nativo y
+  flechas circulares: en la rama `hector` (merge `05cfaae`) y en el PR #66,
+  pendientes solo de fusión. Fix del revisor: la casilla se comparaba con
+  `f.value` en vez de `f.name` (arreglado).
+- **#19 core**: `removeSession` ya descuenta XP/racha (el diálogo lo prometía)
+  y `daysWithoutStudy` usa `minutesOn`. Con test nuevo.
+- **Bug del login invisible**: `updateChrome()` reventaba sin estado y no se
+  pintaba la pantalla de acceso. Arreglado (guard en `hector`/PR #65, 0.5.15).
+- **Documentación de entrega**: README (#47), plantilla de PR (#48), decisiones
+  004 (#44), protocolo de entrevistas (#56), ensayo del 3/12 registrado en
+  `docs/demo.md`. Cuentas de prueba Supabase borradas.
+- **Branques**: neteja feta (20 → 6). Activar *Settings → Automatically delete
+  head branches* en GitHub.
+
+### Pendientes (por orden de nota)
+
+1. **#Validación 10 pts (V1/V2, issues #33/#46)** — **lo único que separa del
+   Excelente**: dos clientes externos usando la app desde la URL buena, fichas
+   en `docs/entrevistas/` con `PLANTILLA.md`. Protocolo listo (#56). Hacer
+   antes del 12/12. **Todo el equipo.**
+2. **#65 (hector, versió 0.5.15)**: sota #19 + guard del login + merge de
+   #66. Verda i clean. **Cal aprovació (Alex, reviewer de la #19).** Fusiona
+   el que l'aprova.
+3. **#66 (carles)**: contingut ja dins de la #65; fusionar o tancar (decideix
+   Carles, avisat al PR).
+4. **#67 (joan)**: **no fusionar** — base 57 commits rere `main` (esborraria
+   el fix #58, el CI E2E i la targeta Hoy). Joan ha de `git merge origin/main`
+   i apujar versió. Si no ho fa abans del 12: tancar i el toast entra per #65.
+5. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
+   `https://studia-ai.netlify.app`, fer els 4 passos i registrar-ho a
+   `docs/demo.md` com a "assaig del 13". Pendient només açò: mai s'ha fet el
+   recorregut sencer en la URL pública.
+6. **Presentació (10 pts)**: guionista i xifres reals (12-14 €/mes, plans).
+   Alex + Héctor. Plan B per si la xarxa falla el dia 14 (mode local +
+   `tools/cargar-datos-juan.js`).
+
+### Dites tècniques que un agent nou ha de saber
+
+- Versió actual en `hector`: **0.5.15** (tots 4 llocs). La propera pujada:
+  0.5.16. `check.js` la vigila.
+- El servidor del arnés: `node tools/arnes/serve.js <port>` serveix l'arrel del
+  repo; per servir la copia del arnés cal `ARNES_ROOT=<copia>` (o ARNES_WWW
+  segons qui ho munti). El CI usa la copia de `/tmp/opencode/arnes/www`.
+- Comptes de demo per a entrevistes/assaig: **crear nous** (els de proves
+  estan esborrats). La confirmació d'email està desactivada (free tier, límit
+  de 2/signup/hora).
+- Puppeteer: perfil d'usuari **nou per pestanya** (sessions Supabase es
+  pegan si comparteixen `userDataDir`); el botó del modal de `formModal`
+  només respon a `dispatchEvent(new MouseEvent('click',{bubbles:true}))` en
+  el mode `evaluate` (quirk conegut del headless).
+- La taula `state` usa upsert amb `?on_conflict=user_id` (SDK). Un curl amb
+  `Prefer: merge-duplicates` sense la query dona un 401 confús: no és un
+  problema de RLS, és la query.
+
+**Demo: dilluns 14/12. Objectiu: tots els "Excelente".**
