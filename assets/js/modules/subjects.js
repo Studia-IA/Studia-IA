@@ -25,6 +25,17 @@
     video: { label: 'Vídeo', icon: 'video' }
   };
 
+  function safeResourceUrl(value) {
+    var url = String(value || '').trim();
+    if (!url) return '';
+    try {
+      var parsed = new URL(url, global.location.href);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
   function safeColor(color) {
     return /^#[\da-f]{6}$/i.test(String(color || '')) ? color : PALETTE[0].color;
   }
@@ -131,8 +142,8 @@
       ]));
 
       body.appendChild(U.h('div.row.gap-1.row--wrap', [
-        U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'link', title: 'Apuntes (Word)', url: 'https://docs.google.com/document/d/' }, draw); } }, [U.icon('link'), 'Enlace a Word']),
-        U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'link', title: 'Hoja de cálculo (Excel)', url: 'https://docs.google.com/spreadsheets/d/' }, draw); } }, [U.icon('link'), 'Enlace a Excel']),
+        U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'link', title: 'Apuntes (Word)' }, draw); } }, [U.icon('link'), 'Enlace a Word']),
+        U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'link', title: 'Hoja de cálculo (Excel)' }, draw); } }, [U.icon('link'), 'Enlace a Excel']),
         U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'file' }, draw); } }, [U.icon('file'), 'Registrar archivo']),
         U.h('button.btn.btn--ghost.btn--sm', { onclick: function () { openNoteForm(s, { type: 'video' }, draw); } }, [U.icon('video'), 'Añadir vídeo'])
       ]));
@@ -147,13 +158,14 @@
       }
 
       body.appendChild(U.h('div.col.gap-1', notes.map(function (n) {
+        var href = n.type === 'file' ? '' : safeResourceUrl(n.url);
         return U.h('div.note-item.note-item--' + n.type, [
           U.h('div.note-item__icon', U.icon(NOTE_TYPES[n.type] ? NOTE_TYPES[n.type].icon : 'file')),
           U.h('div.grow', [
             U.h('div.small.strong.truncate', n.title),
             U.h('div.tiny.soft', n.size || (n.type === 'link' ? 'Enlace externo' : n.type === 'file' ? 'Referencia de archivo · demo' : 'Vídeo'))
           ]),
-          n.url ? U.h('a.icon-btn', { href: n.url, target: '_blank', rel: 'noopener', title: 'Abrir' }, U.icon('link')) : null,
+          href ? U.h('a.icon-btn', { href: href, target: '_blank', rel: 'noopener', title: 'Abrir' }, U.icon('link')) : null,
           U.h('button.icon-btn', { onclick: function () { store.remove('notes', n.id); draw(); }, title: 'Eliminar' }, U.icon('trash'))
         ]);
       })));
@@ -245,13 +257,30 @@
       fields: [
         { name: 'title', label: 'Título', value: note.title, required: true, placeholder: 'Ej. Apuntes tema 3' },
         { name: 'type', label: 'Tipo', type: 'select', value: note.type, options: Object.keys(NOTE_TYPES).map(function (k) { return { value: k, label: NOTE_TYPES[k].label }; }) },
-        { name: 'url', label: isFile ? 'Ruta o enlace (opcional)' : 'Enlace', value: note.url, placeholder: 'https://… o ubicación del archivo' },
+        { name: 'url', label: isFile ? 'Ruta local (solo texto)' : 'Enlace', value: note.url, placeholder: isFile ? 'Ej. Apuntes/tema-3.pdf' : 'https://…' },
         { name: 'size', label: 'Tamaño / duración', value: note.size, placeholder: 'Ej. 1,2 MB · 18 min' }
       ],
       submitLabel: isNew ? 'Guardar apunte' : 'Actualizar',
       onSubmit: function (v) {
-        if (isNew) store.add('notes', { subjectId: subject.id, title: v.title, type: v.type, url: v.url, size: v.size });
-        else store.updateRow('notes', note.id, v);
+        var url = String(v.url || '').trim();
+        var requiresUrl = v.type === 'link' || v.type === 'video';
+        if (requiresUrl && !safeResourceUrl(url)) {
+          ui.toast('La URL debe empezar por http:// o https://', 'warn');
+          return false;
+        }
+        if (url && !requiresUrl && !safeResourceUrl(url) && url.indexOf('/') !== 0 && url.indexOf('\\') !== 0 && !/^[A-Za-z]:[\\/]/.test(url)) {
+          ui.toast('La ruta local debe indicar una ubicación del archivo', 'warn');
+          return false;
+        }
+        var payload = {
+          subjectId: subject.id,
+          title: String(v.title || '').trim(),
+          type: NOTE_TYPES[v.type] ? v.type : 'link',
+          url: url,
+          size: String(v.size || '').trim()
+        };
+        if (isNew) store.add('notes', payload);
+        else store.updateRow('notes', note.id, payload);
         if (done) done();
       }
     });
