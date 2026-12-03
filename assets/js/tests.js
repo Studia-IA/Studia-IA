@@ -107,9 +107,22 @@
     }],
     ['racha con dos días seguidos', function () {
       store.reset();
+      store.update(function (s) { s.sessions = []; s.streak = { history: {}, best: 0 }; });
       store.addSession({ date: U.toISO(U.addDays(U.today(), -1)), minutes: 30 });
       store.addSession({ date: U.today(), minutes: 30 });
       assert(store.streakInfo().current >= 2, 'racha=' + store.streakInfo().current);
+    }],
+    ['borrar una sesión descuenta XP y racha', function () {
+      store.reset();
+      store.update(function (s) { s.sessions = []; s.streak = { history: {}, best: 0 }; s.xp = 0; });
+      store.addSession({ date: U.today(), minutes: 25 });
+      var xpTras = store.get().xp;
+      assert(xpTras > 0, 'addSession no sumó XP');
+      var s = store.get().sessions.slice(-1)[0];
+      store.removeSession(s.id);
+      eq(store.get().xp, 0, 'XP tras borrar');
+      eq((store.get().streak.history[U.today()] || 0), 0, 'histórico tras borrar');
+      eq(store.get().sessions.length, 0, 'sesión eliminada del array');
     }],
     ['nivel y XP', function () {
       store.update(function (s) { s.xp = 0; });
