@@ -157,13 +157,9 @@ yo como J4 delegada. Tú decides la autoría.
    `docs/analisis-issue-68.md`). El fallo era configuración de Supabase (URLs de
    redirección), ya arreglada. **PR #71** abierto y en verde, pendiente de la
    aprobación de Alex.
-6. **#69 (carles)** ✅ **Revisado el 10/12 y APROBADO** — `step=60` en inputs de
-   hora de clases (+3/-2, solo su archivo). CI verde. Pendiente de una segunda
-   aprobación para fusionar.
-7. **#70 (alex)** ✅ **Revisado el 10/12 y APROBADO** — README documenta el job
-   `e2e-mvp` real, honesto con las limitaciones. CI verde. Pendiente de una
-   segunda aprobación para fusionar. **Acción para Héctor:** marcar `check` y
-   `e2e-mvp` como obligatorias en Branch protection de `main`.
+6. ~~**#69 (carles)**~~ ✅ **FUSIONADO** (2b38584).
+7. ~~**#70 (alex)**~~ ✅ **FUSIONADO** (67ebb4a). **Acción para Héctor:** marcar
+   `check` y `e2e-mvp` como obligatorias en Branch protection de `main`.
 8. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
    `https://studia-ai.netlify.app`, fer els 4 passos i registrar-ho a
    `docs/demo.md` com a "assaig del 13". Pendient només açò: mai s'ha fet el
