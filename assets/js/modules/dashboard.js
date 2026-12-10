@@ -142,7 +142,7 @@
     for (var i = 0; i < 30; i++) {
       var iso = U.toISO(d);
       if (iso === U.today()) { d = U.addDays(d, -1); continue; }
-      if ((store.get().sessions[iso] || 0) > 0) return n;
+      if (store.minutesOn(iso) > 0) return n;
       n++;
       d = U.addDays(d, -1);
     }
