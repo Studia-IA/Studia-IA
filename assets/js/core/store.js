@@ -363,6 +363,15 @@
       return { current: current, best: best, total: days.length, history: history, days: days };
     },
 
+    /** Recalcula `streak.best` desde el histórico (sin usar el valor
+        almacenado). Se llama al borrar una sesión: el mejor racha solo
+        puede bajar, y 'best' no se recomputa al leer. */
+    recalcBest: function () {
+      var info = store.streakInfo();
+      state.streak.best = info.best;
+      return info;
+    },
+
     /** XP y nivel. */
     levelInfo: function () {
       var xp = state.xp || 0;
@@ -407,7 +416,19 @@
     },
 
     removeSession: function (id) {
-      state.sessions = state.sessions.filter(function (s) { return s.id !== id; });
+      /* Descuenta lo que sumó addSession (misma fórmula), incluido el
+         bonus de pomodoro: si no, borrar una sesión dejaría XP y racha
+         inflados y la promesa del diálogo de confirmación sería mentira. */
+      var s = null;
+      state.sessions.forEach(function (x) { if (x.id === id) s = x; });
+      if (!s) return;
+      state.sessions = state.sessions.filter(function (x) { return x.id !== id; });
+      var history = state.streak.history || (state.streak.history = {});
+      history[s.date] = Math.max(0, (history[s.date] || 0) - (s.minutes || 0));
+      if (history[s.date] === 0) delete history[s.date];
+      var gained = Math.round((s.minutes || 0) * 0.6) + (s.mode === 'pomodoro' ? 15 : 0);
+      state.xp = Math.max(0, (state.xp || 0) - gained);
+      store.recalcBest();
       notify();
     },
 
