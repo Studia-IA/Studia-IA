@@ -86,3 +86,21 @@ no tienes nada pendiente.
 - Si tocas `core/`: abre además `tests.html` y confirma que pasa.
 - Al abrir un PR, avisa a Héctor. No fusiones tú a `main`.
 - No toques archivos de otra persona: si hace falta un cambio ahí, avisa.
+
+---
+
+## Propuesta para Joan (J4, tras cerrar #57) — Héctor, 4/12
+
+El confeti de la #54 ya cumple la J2. Si quieres cerrar también **J4 (feedback
+visible)** sin tocar nada de mi zona, dos líneas en `assets/js/main.js`, dentro
+del `op.then(...)` del formulario de login (busca `mode === 'up'`):
+
+```js
+if (ui.toast) ui.toast('Cuenta creada: bienvenido a Studia-IA', 'success');
+```
+
+Justo debajo del bloque `if (needsConfirm) { ... return; }`. Es el único sitio
+donde el alta nueva no daba ninguna señal (ahora mismo la app solo "aparece").
+Lo probé en la rama `hector-toasts-j4` (check verde); no la fusiono yo para que
+no parezca que te meto en tu tarea: dime si la quieres en un PR tuyo o la abro
+yo como J4 delegada. Tú decides la autoría.
