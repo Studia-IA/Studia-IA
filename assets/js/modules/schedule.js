@@ -528,8 +528,9 @@
         });
       } else if (f.type === 'minutes') {
         /* Campo de hora nativo + opción "al día siguiente" (solo en el fin)
-           para clases que cruzan la medianoche. */
-        input = U.h('input.input', { type: 'time', name: f.name });
+           para clases que cruzan la medianoche. step=60 evita el desplegable
+           de segundos: la selección es exacta, con hora y minutos. */
+        input = U.h('input.input', { type: 'time', name: f.name, step: '60' });
         input.value = f.value ? String(f.value).slice(0, 5) : '';
         if (f.name === 'end') {
           var wrapM = U.h('div.col.gap-1', [input]);
