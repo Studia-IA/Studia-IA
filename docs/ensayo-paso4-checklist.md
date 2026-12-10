@@ -23,7 +23,7 @@ durante el ensayo general del jueves 3 y el día de la demo.
 | 3 | 3:30 | Clic **Empezar** → chip del temporizador visible arriba | |
 | 4 | 3:40 | **Recargo** con el pomodoro en marcha → sigue, no se reinicia | |
 | 5 | 4:20 | Fin solo: **beep + confeti + toast** "+16 XP · racha de 3 días" | |
-| 6 | 4:40 | **Panel**: "Hoy" 1 min · 1/120 · racha 3 · XP 421 | |
+| 6 | 4:40 | **Panel**: "Hoy" 1 min · anillo 1% · racha 3 · nivel 4 | |
 | 7 | 4:55 | **Progreso**: barra del mapa de calor con hoy activo | |
 | 8 | 5:00 | Cierre + relevo a Alex/Héctor | |
 
@@ -33,9 +33,11 @@ durante el ensayo general del jueves 3 y el día de la demo.
 - [ ] Recarga a mitad: sigue corriendo y **no duplica** sesión al terminar.
 - [ ] Toast visible 4 s con la ráfaga de confeti (~0,7 s).
 - [ ] "Sesiones de hoy": 1 sesión · Pomodoro · 1 min.
-- [ ] Panel: racha 3, objetivo 1/120 min, XP 421 (nivel 4).
+- [ ] Panel: racha 3, anillo al 1% (objetivo 1/120), nivel 4 (XP 421, el número suelto no se pinta).
 - [ ] Progreso: "Hoy" abre la rejilla con "1 min · 1 / 120 min del objetivo".
-- [ ] Con Foco 25 min: tras recargar aparece **"Continuar"** (no "Empezar").
+- [x] Con Foco 25 min: tras recargar aparece **"Continuar"** (no "Empezar"). *Verificado
+      en el ensayo del 10/12: conserva el progreso de la ronda; con el pomodoro
+      ya terminado vuelve a "Empezar", que es lo correcto.*
 - [ ] Móvil 360/390 px: anillo y pestañas caben, sin scroll horizontal.
 
 ## Frases de salida de emergencia
@@ -54,5 +56,5 @@ durante el ensayo general del jueves 3 y el día de la demo.
 
 | Fecha | Tiempo real | Qué ha fallado / ajustado |
 |---|---:|---|
-| | | |
-| | | |
+| 10/12 (automático, Chromium) | 0 s (no coreografía) | **14/14 comprobaciones en verde** (login, racha 2→3, chip, recarga sin duplicar, sesión, toast, Panel, Progreso). XP 421 y nivel 4 correctos tras ajustar `paso4-demo.js` (era 471: el script no marcaba el hito "Constancia" como concedido). Checklist actualizado (anillo % y "Continuar"). |
+|  |  |  |

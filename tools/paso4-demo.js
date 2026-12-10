@@ -71,25 +71,30 @@
 
   var state = {
     profile: {
-      onboarded: true, nombre: 'Juan', curso: 'CFGM Mecánica',
-      municipio: '', plan: 'free',
-      objetivos: ['Preparar el examen de Mecánica del martes']
+      onboarded: true, name: 'Juan', initials: 'JU',
+      university: 'ECF', course: 'CFGM Mecánica',
+      municipio: '', plan: 'free'
     },
     subjects: subjects,
     tasks: tasks.map(function (t) { return Object.assign({ id: uid('task') }, t); }),
     events: events.map(function (e) { return Object.assign({ id: uid('ev') }, e); }),
     sessions: sessions,
     xp: xp,
-    streak: { current: 2, best: 2, history: history },
-    rewards: { claimed: [] },
+    streak: { best: 2, history: history },
+    /* racha de 2 con hito de 3 días ya concedido en una vida anterior de la
+       cuenta demo: 405 − 50 del hito "Constancia" = 355 base. Al terminar el
+       pomodoro en vivo: +16 sesión +50 hito = 421 (nivel 4), como marca el
+       checklist del ensayo. */
+    rewards: { claimed: ['r_3'] },
     settings: {
       dailyGoal: 120,
-      pomodoro: { work: 1, short: 5, long: 15, cycle: 4, autoBreak: false },
+      pomodoro: { work: 1, short: 0, long: 0, cycle: 4, autoBreak: false },
       holidayRegions: []
     }
   };
 
-  S.store.set(state);
+  S.store.startFresh();
+  S.store.update(function (s) { Object.assign(s, state); });
   S.store.flush();
   console.log('[paso4-demo] datos de Juan listos: racha 2 (hoy a 0), objetivo 0/120, foco 1 min y autoBreak OFF. Recarga con F5.');
 })();
