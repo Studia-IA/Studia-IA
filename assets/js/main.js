@@ -464,6 +464,10 @@
 
   /* ---------------- Elementos de la interfaz ---------------- */
   function updateChrome() {
+    /* Con sesión en curso de carga (o cuenta nueva sin estado todavía)
+       store.get() devuelve null: sin este guard el arranque reventaba
+       y no se pintaba la pantalla de login (ni el topbar). */
+    if (!store.get()) return;
     var state = store.get();
     var info = store.streakInfo();
     var level = store.levelInfo();
@@ -595,7 +599,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.12';
+  var APP_VERSION = '0.5.15';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
@@ -842,6 +846,7 @@
             showError(form, 'Cuenta creada. Confirma el email (en cuanto lo activemos) y entra.');
             return;
           }
+          if (ui.toast) ui.toast('Cuenta creada: bienvenido a Studia-IA', 'success');
         }
         /* onAuthStateChange mostrará la app al haber sesión */
       }).catch(function (err) {

@@ -37,14 +37,15 @@
   function visibleHoursRange() {
     var first = NaN, last = NaN;
     store.get().timetable.forEach(function (c) {
-      var s = U.timeToMinutes(c.start), e = U.timeToMinutes(c.end);
-      if (!isNaN(s)) first = isNaN(first) ? s : Math.min(first, s);
-      if (!isNaN(e)) last = isNaN(last) ? e : Math.max(last, e);
+      var sp = spanOf(c);
+      if (!isNaN(sp.s)) first = isNaN(first) ? sp.s : Math.min(first, sp.s);
+      if (!isNaN(sp.e)) last = isNaN(last) ? sp.e : Math.max(last, sp.e);
     });
     if (isNaN(first)) return { startH: DEFAULT_START_H, endH: DEFAULT_END_H };
 
     var lo = Math.max(0, Math.floor(first / 60));                       // primera clase
     var hi = Math.min(DAY_H, Math.max(Math.ceil(last / 60), lo + 1));    // última clase
+    if (last > 1440) hi = Math.ceil(last / 60);  // madrugada: la cola se pinta el día siguiente (sin tope de 24 h)
     var startH = lo, endH = hi;
     if (hi - lo < MIN_SPAN_H) {
       var below = Math.max(0, Math.min(lo, MIN_SPAN_H - (hi - lo)));    // horas que caben por abajo
@@ -101,15 +102,23 @@
   }
 
   /* ---------------- Detección de conflictos ---------------- */
+  /* Horas de inicio/fin pasadas por el formulario. Con el flag de madrugada
+     ("acaba al día siguiente"), el fin se pasa de medianoche (1440+día+1). */
+  function spanOf(c) {
+    var s = U.timeToMinutes(c.start);
+    var e = U.timeToMinutes(c.end);
+    if (c.endNextDay) e += 1440;
+    return { s: s, e: e };
+  }
+
   function conflictsOf(day) {
     var list = store.get().timetable.filter(function (c) { return c.day === day; });
     var pairs = [];
     for (var i = 0; i < list.length; i++) {
       for (var j = i + 1; j < list.length; j++) {
         var a = list[i], b = list[j];
-        var aS = U.timeToMinutes(a.start), aE = U.timeToMinutes(a.end);
-        var bS = U.timeToMinutes(b.start), bE = U.timeToMinutes(b.end);
-        if (aS < bE && bS < aE) pairs.push([a.id, b.id]);
+        var aS = spanOf(a), bS = spanOf(b);
+        if (aS.s < bS.e && bS.s < aS.e) pairs.push([a.id, b.id]);
       }
     }
     return pairs;
@@ -123,27 +132,34 @@
   /* Mover con botones: funciona también en móvil, donde el arrastre HTML5
      no está disponible. Los conflictos se sinalizan en la propia tarjeta
      (clase en rojo + panel de solapamientos) y en el aviso al solapar. */
-  function shiftClass(c, delta, startMin, endMin) {
+  function shiftClass(c, delta) {
+    /* Semana circular: lunes ⇄ domingo. Si el fin de semana está oculto,
+       el hueco del fin de se semana se salta (viernes → lunes). */
     var days = view.showWeekend ? 7 : 5;
     var destino = (c.day + delta + days) % days;
     var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
-    var inicio = U.clamp(U.timeToMinutes(c.start), startMin, Math.max(startMin, endMin - dur));
+    var inicio = U.timeToMinutes(c.start);
     store.updateRow('timetable', c.id, {
       day: destino,
       start: U.minutesToTime(inicio),
-      end: U.minutesToTime(Math.min(inicio + dur, 1440))
+      end: U.minutesToTime(Math.min(inicio + dur, 1440)),
+      endNextDay: inicio + dur > 1440
     });
     ui.toast(store.subjectName(c.subjectId) + ' movida al ' + U.DIAS[destino], 'success');
     refresh();
   }
 
-  function slideClass(c, delta, startMin, endMin) {
+  function slideClass(c, delta) {
+    /* Sin tope en el rango visible: mover una clase del borde sigue funcionando.
+       El rango visible ya se calcula sobre TODAS las clases (visibleHoursRange),
+       así que la clase nueva encaja en la rejilla al repintar. */
     var dur = U.timeToMinutes(c.end) - U.timeToMinutes(c.start);
-    var inicio = U.clamp(U.timeToMinutes(c.start) + delta, startMin, Math.max(startMin, endMin - dur));
+    var inicio = U.clamp(U.timeToMinutes(c.start) + delta, 0, 1440 - dur);
     store.updateRow('timetable', c.id, {
       day: c.day,
       start: U.minutesToTime(inicio),
-      end: U.minutesToTime(Math.min(inicio + dur, 1440))
+      end: U.minutesToTime(Math.min(inicio + dur, 1440)),
+      endNextDay: inicio + dur > 1440
     });
     ui.toast(store.subjectName(c.subjectId) + ' a las ' + U.minutesToTime(inicio), 'success');
     refresh();
@@ -155,8 +171,8 @@
       return c.day === day && c.id !== exceptId;
     });
     for (var i = 0; i < list.length; i++) {
-      var cs = U.timeToMinutes(list[i].start), ce = U.timeToMinutes(list[i].end);
-      if (s < ce && cs < e) return list[i];
+      var sp = spanOf(list[i]);
+      if (s < sp.e && sp.s < e) return list[i];
     }
     return null;
   }
@@ -166,7 +182,7 @@
   function firstFreeFrom(day, min, want, rangeEnd) {
     var dur = Math.max(30, want);
     var busy = store.get().timetable.filter(function (c) { return c.day === day; })
-      .map(function (c) { return [U.timeToMinutes(c.start), U.timeToMinutes(c.end)]; })
+      .map(function (c) { var sp = spanOf(c); return [sp.s, sp.e]; })
       .sort(function (a, b) { return a[0] - b[0]; });
     var cur = min;
     for (var i = 0; i < busy.length && cur + dur <= rangeEnd; i++) {
@@ -181,7 +197,7 @@
   function weeklySummary() {
     var bySubject = {};
     visibleClasses().forEach(function (c) {
-      var mins = U.minutesBetween(c.start, c.end);
+      var mins = (c.endNextDay ? 1440 : 0) + U.minutesBetween(c.start, c.end);
       bySubject[c.subjectId] = (bySubject[c.subjectId] || 0) + mins;
     });
     return Object.keys(bySubject).map(function (id) {
@@ -254,7 +270,7 @@
       hours.appendChild(U.h('div.tt__hour', {
         style: { height: HOUR_H + 'px' },
         title: hourLabel(hh * 60)
-      }, hourLabel(hh * 60)));
+      }, hourLabel(hh * 60) + (hh >= 24 ? ' del día siguiente' : '')));
     }
     // Fila vacía al final: el hueco de la última hora, que solo cierra el tramo.
     hours.appendChild(U.h('div.tt__hour', { style: { height: HOUR_H + 'px' } }));
@@ -267,7 +283,8 @@
         // Raya en cada media hora del tramo, salvo la primera: la superior ya
         // es el borde de la cabecera. La última hora sí lleva su raya de cierre.
         for (var half = START_H * 2 + 1; half <= END_H * 2; half++) {
-          col.appendChild(U.h('div.tt__grid-line' + (half % 2 ? '.tt__grid-line--half' : ''), {
+          var isMid = half % 2 === 0;
+          col.appendChild(U.h('div.tt__grid-line' + (half % 2 ? '.tt__grid-line--half' : '') + (isMid && half / 2 === 24 ? '.tt__grid-line--midnight' : ''), {
             style: { top: ((half - START_H * 2) * HOUR_H / 2) + 'px' }
           }));
         }
@@ -312,7 +329,8 @@
         });
 
         visibleClasses().filter(function (c) { return c.day === day; }).forEach(function (c) {
-          var s = U.timeToMinutes(c.start), e = U.timeToMinutes(c.end);
+          var sp = spanOf(c);
+          var s = sp.s, e = sp.e;
           var top = yOf(s);
           var height = Math.max(26, (e - s) / 60 * HOUR_H - 3);
           var color = store.subjectColor(c.subjectId);
@@ -333,23 +351,23 @@
             title: c.start + '–' + c.end + ' · ' + store.subjectName(c.subjectId)
           }, [
             U.h('strong', store.subjectName(c.subjectId)),
-            U.h('span', c.start.slice(0, 5) + '–' + c.end.slice(0, 5) + (c.room ? ' · ' + c.room : '')),
+            U.h('span', c.start.slice(0, 5) + '–' + (c.endNextDay ? '+' : '') + c.end.slice(0, 5) + (c.room ? ' · ' + c.room : '')),
             U.h('span.tt__moves', [
               U.h('button.tt__move', {
                 type: 'button', title: 'Adelantar 15 minutos', 'aria-label': 'Adelantar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15); }
               }, U.icon('chev-down', 'tt__move--flip')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Retrasar 15 minutos', 'aria-label': 'Retrasar ' + store.subjectName(c.subjectId) + ' 15 minutos',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, -15, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; slideClass(c, 15); }
               }, U.icon('chev-down')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Mover al día anterior', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día anterior',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, -1, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, -1); }
               }, U.icon('chev-left')),
               U.h('button.tt__move', {
                 type: 'button', title: 'Mover al día siguiente', 'aria-label': 'Mover ' + store.subjectName(c.subjectId) + ' al día siguiente',
-                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, 1, startMin, endMin); }
+                onclick: function (ev) { ev.stopPropagation(); movedByDrag = true; shiftClass(c, 1); }
               }, U.icon('chev-right'))
             ])
           ]);
@@ -464,7 +482,7 @@
     var isNew = !existing;
     var range = visibleHoursRange();
     var startMin = range.startH * 60, endMin = range.endH * 60;
-    var c = existing || Object.assign({ subjectId: '', day: 0, start: '09:00', end: '10:30', room: '', type: 'class' }, defaults || {});
+    var c = existing || Object.assign({ subjectId: '', day: 0, start: '09:00', end: '10:30', room: '', type: 'class', endNextDay: false }, defaults || {});
     if (hueco && isNew) {
       var libre = firstFreeFrom(c.day, U.clamp(U.timeToMinutes(c.start), startMin, endMin - 30), 90, endMin);
       if (libre >= 0) {
@@ -509,19 +527,22 @@
           input.appendChild(opt);
         });
       } else if (f.type === 'minutes') {
-        input = U.h('select.select', { name: f.name });
-        var cur = U.timeToMinutes(f.value || '');
-        var exact = null;
-        for (var m = startMin; m <= endMin; m += 15) {
-          var op = U.h('option', { value: U.minutesToTime(m % 1440) }, hourLabel(m));
-          if (m === cur) exact = op;
-          input.appendChild(op);
+        /* Campo de hora nativo + opción "al día siguiente" (solo en el fin)
+           para clases que cruzan la medianoche. step=60 evita el desplegable
+           de segundos: la selección es exacta, con hora y minutos. */
+        input = U.h('input.input', { type: 'time', name: f.name, step: '60' });
+        input.value = f.value ? String(f.value).slice(0, 5) : '';
+        if (f.name === 'end') {
+          var wrapM = U.h('div.col.gap-1', [input]);
+          var chk = U.h('input', { type: 'checkbox', id: 'tt-next-end', style: { accentColor: 'var(--brand-500)' } });
+          chk.checked = !!c.endNextDay;
+          wrapM.appendChild(U.h('label.tiny.soft.row.gap-1', { for: 'tt-next-end', style: { alignItems: 'center', cursor: 'pointer' } }, [
+            chk, 'Acaba al día siguiente (madrugada)'
+          ]));
+          inputs.endNextDay = chk;
+          inputs[f.name] = input;
+          return wrapM;
         }
-        if (!exact && !isNaN(cur)) {
-          exact = U.h('option', { value: U.minutesToTime(cur % 1440) }, hourLabel(cur));
-          input.appendChild(exact);
-        }
-        if (exact) exact.selected = true;
       } else {
         input = U.h('input.input', {
           type: f.type || 'text', name: f.name,
@@ -536,8 +557,8 @@
     var FIELDS = [
       { name: 'subjectId', label: 'Asignatura', type: 'select', value: c.subjectId, options: subjectOptions, required: true },
       { name: 'day', label: 'Día', type: 'select', value: c.day, options: U.DIAS.map(function (d, i) { return { value: i, label: d }; }) },
-      { name: 'start', label: 'Hora de inicio', type: 'minutes', value: c.start, required: true },
-      { name: 'end', label: 'Hora de fin', type: 'minutes', value: c.end, required: true },
+      { name: 'start', label: 'Hora de inicio', type: 'minutes', value: c.start, hint: 'Cualquier minuto, no solo medias y cuartos.', required: true },
+      { name: 'end', label: 'Hora de fin', type: 'minutes', value: c.end, hint: 'Cualquier minuto, no solo medias y cuartos.', required: true },
       { name: 'type', label: 'Tipo', type: 'select', value: c.type, options: [
         { value: 'class', label: 'Clase' }, { value: 'lab', label: 'Laboratorio' }, { value: 'study', label: 'Sesión de estudio' }
       ] }
@@ -559,6 +580,7 @@
       var values = {};
       var missing = null;
       Object.keys(inputs).forEach(function (k) { values[k] = inputs[k].value; });
+      var madrugada = !!inputs.endNextDay.checked;
       if (!String(values.subjectId || '').trim()) missing = 'Asignatura';
       else if (!String(values.start || '').trim()) missing = 'Hora de inicio';
       else if (!String(values.end || '').trim()) missing = 'Hora de fin';
@@ -567,13 +589,15 @@
         inputs[{ 'Asignatura': 'subjectId', 'Hora de inicio': 'start', 'Hora de fin': 'end' }[missing]].focus();
         return false;
       }
-      if (U.timeToMinutes(values.end) <= U.timeToMinutes(values.start)) {
-        ui.toast('La hora de fin debe ser posterior a la de inicio', 'warn');
+      if (!madrugada && U.timeToMinutes(values.end) <= U.timeToMinutes(values.start)) {
+        ui.toast('La hora de fin debe ser posterior a la de inicio (o marca «Acaba al día siguiente»)', 'warn');
         return false;
       }
-      var solapa = overlapAt(+values.day, U.timeToMinutes(values.start), U.timeToMinutes(values.end), existing && existing.id);
+      var eAbs = U.timeToMinutes(values.end) + (madrugada ? 1440 : 0);
+      var solapa = overlapAt(+values.day, U.timeToMinutes(values.start), eAbs, existing && existing.id);
       var payload = {
-        subjectId: values.subjectId, day: +values.day, start: values.start, end: values.end, room: values.room, type: values.type
+        subjectId: values.subjectId, day: +values.day, start: values.start, end: values.end,
+        room: values.room, type: values.type, endNextDay: madrugada
       };
       if (solapa) {
         var avisoHecho = false;
