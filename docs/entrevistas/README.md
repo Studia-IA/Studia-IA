@@ -178,12 +178,16 @@ contacto ni otros identificadores.
 
 | Código | Estado | Perfil no identificativo | Fecha | Responsable de registro |
 |---|---|---|---|---|
-| C01 | Pendiente | — | — | — |
-| C02 | Pendiente | — | — | — |
+| C01 | Pendiente de cita | — | — | Joan |
+| C02 | Pendiente de cita | — | — | Carles |
+| C03 | Pendiente de cita | — | — | Héctor |
+| C04 | Pendiente de cita | — | — | Alex |
 
 ## Estado de validación
 
 - Entrevistas realizadas: **ninguna registrada todavía**.
 - Hallazgos/resultados: **pendientes de obtener en sesiones reales**.
-- Próximo paso: el equipo acuerda participantes y fechas; después se copian las
-  plantillas y se completa el índice.
+- Próximo paso: **cada miembro del equipo (Joan, Carles, Héctor, Alex) hace una
+  entrevista este finde 12-13 dic** con su ficha
+  (`entrevista-<nombre>-pendiente-cita.md`); el lunes 14 deben estar las 4 en
+  `main` (Issue #46 / V2).

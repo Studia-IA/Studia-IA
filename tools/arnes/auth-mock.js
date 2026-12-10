@@ -16,6 +16,7 @@
 
   global.Studia = global.Studia || {};
   global.Studia.auth = {
+    _arnesMock: true,
     ready: Promise.resolve(true),
     init: function () { return Promise.resolve(!!current); },
     user: function () { return current; },
