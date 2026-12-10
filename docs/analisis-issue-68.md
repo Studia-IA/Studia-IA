@@ -1,185 +1,138 @@
-# Análisis Completo del Issue #68
+# Análisis completo del Issue #68
 ## fix(auth): corregir la recuperación de contraseña
 
-**Fecha:** 10/12/2026  
+**Fecha:** 10/12/2026 (v2, corregido)  
 **Analista:** Héctor (agente IA)  
-**Estado:** Código correcto, problema de configuración
+**Estado:** Corregido en PR #71
+
+> **⚠️ Versión 1 de este análisis estaba incompleta.** Inicialmente se afirmó
+> que "el código era correcto, solo configuración de Supabase". Alex lo reprodujo
+> en producción (Firefox, navegación privada) y dejó el diagnóstico correcto en
+> la revisión del PR #71: **el modal sí se generaba, pero quedaba oculto detrás
+> del login**. Este documento refleja el análisis completo.
 
 ---
 
-## 📋 Resumen Ejecutivo
+## 🐛 Causa raíz (dos problemas)
 
-Tras revisar exhaustivamente el código de recuperación de contraseña, **la implementación es correcta**. El problema descrito en el Issue #68 no es un bug de código, sino probablemente un problema de **configuración en Supabase**.
+### 1. z-index: el modal nacía detrás de la pantalla de login (el bug real)
+
+El botón «¿Has olvidado tu contraseña?» y la función `resetPassword()` funcionaban
+correctamente. Lo que fallaba era la **capa de presentación**:
+
+| Elemento | z-index | Dónde se monta |
+|---|---:|---|
+| `.modal-backdrop` | **100** | `#modalRoot` |
+| `.toast-root` | 200 | `#toastRoot` |
+| `.login-screen` | **480** | `#loginScreen` |
+| `.onboarding` | 485 | `#onboardingScreen` |
+| `.boot-screen` | 500 | `#bootScreen` |
+
+Los modales se montan en `#modalRoot` (línea 209 de `index.html`), un contenedor
+hermano del login. Con `z-index: 100` frente al `480` del login, el modal se
+pintaba **completamente tapado**: el DOM existía, el usuario no veía nada ni
+podía interactuar.
+
+Esto no siempre estuvo roto: el sistema de modales (`ui.js`) se escribió cuando
+la pantalla más alta era un toast (200). Cuando se introdujeron el login (480)
+y el onboarding (485), los modales **no se reubicaron en la jerarquía**. Por eso
+el fallo se veía solo desde el login (en el resto de la app, sin pantalla de
+480 por encima, los modales se veían bien).
+
+### 2. Supabase: `redirectTo` fuera de la allow-list
+
+Aunque el modal se viera, el `resetPasswordForEmail` con
+`redirectTo: window.location.origin + '/'` fallaría si esa URL no está en
+Authentication → URL Configuration de Supabase (ya lo configuraste,
+gracias por eso). **No era la causa del fallo visible**, pero sí un problema
+latente que impedía el envío.
 
 ---
 
-## 🔍 Análisis del Código
+## ✅ Solución aplicada (v0.5.16)
 
-### 1. Función `resetPassword()` en `auth.js` (líneas 221-231)
+`assets/css/components.css`:
 
-```javascript
-resetPassword: function (email) {
-  if (!client) return Promise.reject(new Error('Supabase no está listo.'));
-  var target = String(email || '').trim() || ((current && current.email) || '');
-  if (!target) return Promise.reject(new Error('Escribe tu correo.'));
-  return client.auth.resetPasswordForEmail(target, {
-    redirectTo: (global.location ? global.location.origin : '') + '/'
-  }).then(function (r) {
-    if (r.error) throw r.error;
-    return true;
-  });
-}
+```css
+/* antes */
+.modal-backdrop { position: fixed; inset: 0; z-index: 100; ... }
+
+/* ahora */
+.modal-backdrop { position: fixed; inset: 0; z-index: 600; ... }
 ```
 
-**✅ Correcto:**
-- Valida que el cliente esté inicializado
-- Extrae y valida el email
-- Usa `resetPasswordForEmail()` de Supabase correctamente
-- Establece `redirectTo` a la URL actual
-- Maneja errores correctamente
+**600** es el valor elegido porque el sistema de modales de `ui.js` es genérico:
+los modales de recuperación, confirmación, edición, etc. **deben ser siempre lo
+más alto de la interfaz**, por encima de cualquier pantalla de capa completa
+(login 480, onboarding 485, boot 500) y de los toasts (200), que también estaban
+ocultos bajo el login al intentar mostrar errores.
 
-### 2. Función `showForgotPassword()` en `main.js` (líneas 882-906)
+Consecuencias verificadas:
+- El modal de recuperación es visible y usable desde el login.
+- Cualquier modal abierto sobre onboarding o boot (confirmaciones, etc.) ya no
+  queda tapado.
+- No cambia ningún comportamiento lógico: es puramente de presentación.
 
-```javascript
-function showForgotPassword() {
-  var emailInput = U.h('input.input', { type: 'email', placeholder: 'tu@correo.edu' });
-  var api;
-  api = ui.modal({
-    title: 'Recuperar contraseña',
-    subtitle: 'Te enviaremos un enlace para cambiarla.',
-    body: U.h('div.field', [U.h('label.field__label', 'Tu email'), emailInput]),
-    actions: [
-      { label: 'Cancelar', variant: 'ghost' },
-      {
-        label: 'Enviar enlace', variant: 'primary', onClick: function () {
-          var em = emailInput.value.trim();
-          if (!em) { ui.toast('Escribe tu email.', 'warn'); return false; }
-          Studia.auth.resetPassword(em).then(function () {
-            api.close();
-            ui.toast('Revisa tu email para restablecer la contraseña.', 'success');
-          }).catch(function (e) {
-            ui.toast((e && e.message) || 'No se pudo enviar el email.', 'error');
-          });
-          return false;   // no cerrar hasta que resuelva
-        }
-      }
-    ]
-  });
-}
+Versión subida a **0.5.16** en los 4 sitios (`index.html`, `main.js`,
+`package.json`, `tests.html`).
+
+---
+
+## 🔬 Pruebas realizadas (arnés del repo, Chrome headless + CDP)
+
+Se creó un test específico (`test-forgot-password.js`) usando el driver real del
+arnés (`tools/arnes/driver.js`), con **la copia del harness** (auth y Luna
+simuladas, el resto real). Resultado con el fix:
+
+```
+OK - pantalla de login visible
+OK - boton "olvidado" pulsado
+OK - modal de recuperacion presente en el DOM
+OK - z-index del modal (600) supera al del login (480)
+OK - el modal muestra "Recuperar contrasena"
+OK - el click cae dentro del modal (elementFromPoint)
+OK - el login no intercepta el click
+OK - el input de email del modal recibe el foco
+OK - se puede escribir el email en el modal
+OK - sin errores JavaScript de pagina
+
+PRUEBA #68 OK (10 comprobaciones)
 ```
 
-**✅ Correcto:**
-- Crea un modal con campo de email
-- Valida que el email no esté vacío
-- Llama a `Studia.auth.resetPassword(em)` correctamente
-- Muestra toast de éxito o error appropriately
-- No cierra el modal hasta que la promesa se resuelva
+**Prueba negativa (control):** con el CSS anterior (`z-index: 100`) el mismo test
+falla exactamente donde dijo Alex:
+
+```
+KO - z-index del modal (100) supera al del login (480)
+KO - el click cae dentro del modal (elementFromPoint)   → caía en un botón del login
+KO - el login no intercepta el click
+PRUEBA #68 FALLIDA (3 fallos)
+```
+
+Esto confirma que el fix resuelve el bug reproducido por Alex y no es un parche
+de suerte.
+
+**Regresión:** `node tools/arnes/harness.js --full-app` +
+`node tools/arnes/mvp.test.js` → **38/38 OK** (el recorrido E2E del MVP sigue
+pasando con el cambio).
 
 ---
 
-## 🐛 Posibles Causas del Problema
+## 📌 Lo que esto implica
 
-Dado que el código es correcto, el problema puede estar en:
-
-### 1. **Configuración de Supabase** (MÁS PROBABLE)
-
-**a) URLs de redirección no configuradas:**
-- Supabase requiere que las URLs de redirección estén en la lista blanca
-- Verificar en: https://supabase.com/dashboard/project/naiedtswuyrlcxorztlo/auth/url-configuration
-
-**URLs que deben estar agregadas:**
-- `http://localhost/*` (para desarrollo local con XAMPP)
-- `https://studia-ai.netlify.app/*` (para producción)
-- `http://127.0.0.1:*` (por si acaso)
-
-**b) Email templates no configurados:**
-- Verificar que los templates de email estén configurados
-- Verificar que el email de recuperación esté activado
-
-**c) Límite de rate limiting:**
-- Supabase free tier tiene límites de requests
-- Verificar que no se haya alcanzado el límite
-
-### 2. **Problemas de Red/CORS**
-
-- Verificar que no haya errores de CORS en la consola del navegador
-- Verificar que la petición a Supabase no esté siendo bloqueada
-
-### 3. **Validación de Email**
-
-- El email podría no pasar las validaciones de Supabase
-- Verificar que el dominio del email esté permitido
-
----
-
-## ✅ Acciones Recomendadas
-
-### Inmediatas (antes de la demo):
-
-1. **Verificar configuración en Supabase:**
-   - Ir a: https://supabase.com/dashboard/project/naiedtswuyrlcxorztlo/auth/url-configuration
-   - Agregar las URLs de redirección si no están
-
-2. **Probar en local:**
-   - Abrir XAMPP
-   - Ir a la pantalla de login
-   - Hacer clic en "¿Has olvidado tu contraseña?"
-   - Verificar que se abra el modal
-   - Intentar con un email de prueba
-   - Verificar la consola del navegador (F12) por errores
-
-3. **Verificar en Netlify:**
-   - Ir a https://studia-ai.netlify.app
-   - Repetir el mismo proceso
-   - Verificar que funcione
-
-### Si el problema persiste:
-
-4. **Revisar logs de Supabase:**
-   - Ir al dashboard de Supabase
-   - Verificar los logs de Auth
-   - Buscar errores relacionados con reset password
-
-5. **Crear un test manual:**
-   - Usar una cuenta de prueba
-   - Verificar que el email de recuperación llegue
-   - Verificar que el enlace funcione
-
----
-
-## 📝 Documentación para el Equipo
-
-**Para Alex (revisor):**
-- El código está correcto y no requiere cambios
-- El problema es de configuración en Supabase
-- Se debe verificar la configuración de URLs de redirección
-
-**Para la demo:**
-- La funcionalidad de recuperación de contraseña **está implementada**
-- Si no funciona en la demo, es por configuración de Supabase
-- Plan B: No mencionar la recuperación de contraseña en la demo
-
----
-
-## 🔄 Estado del Código
-
-- ✅ `auth.js`: Función `resetPassword()` implementada correctamente
-- ✅ `main.js`: Función `showForgotPassword()` implementada correctamente
-- ✅ `check.js`: Verde (sin errores)
-- ✅ Tests: 21/21 pasando
-
-**Conclusión:** No hay cambios de código necesarios. El problema es de configuración.
+- **No era "solo configuración"**: el diagnóstico de la v1 de este análisis fue
+  incompleto. Queda documentado aquí para que no se repita el error.
+- La configuración de Supabase (URLs de redirección + `redirectTo`) que ya
+  hiciste sigue siendo **necesaria**: es la segunda mitad del flujo (envío real
+  del email). Sin ella, el modal se vería pero el envío fallaría.
+- **Verificación final:** abrir la app servida, pulsar «¿Has olvidado tu
+  contraseña?» con una cuenta existente y confirmar que llega el email y que el
+  enlace permite fijar una contraseña nueva. El test headless no puede comprobar
+  el envío real de email (eso depende de tu configuración de SMTP en Supabase).
 
 ---
 
 ## 📚 Referencias
 
-- Documentación de Supabase Auth: https://supabase.com/docs/guides/auth
-- Redirect URLs: https://supabase.com/docs/guides/auth#redirect-urls
-- Email Templates: https://supabase.com/docs/guides/auth/email-templates
-
----
-
-**Preparado por:** Agente IA de Héctor  
-**Fecha:** 10/12/2026  
-**Para:** Issue #68 - Studia-IA/Studia-IA
+- Diagnóstico original de Alex en la revisión del PR #71 (CHANGES_REQUESTED).
+- Supabase Redirect URLs: https://supabase.com/docs/guides/auth#redirect-urls

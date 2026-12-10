@@ -252,8 +252,13 @@
 .empty--sm .empty__icon { width: 40px; height: 40px; border-radius: 12px; }
 
 /* ---------- Modal ---------- */
+/* 600: los modales (ui.modal / formModal / confirm) se montan en #modalRoot
+   y tienen que quedar por ENCIMA de todas las pantallas de capa completa:
+   boot-screen (500), onboarding (485) y login-screen (480), ademas de los
+   toasts (200). Con 100 el modal de «Recuperar contraseña» aparecia detras
+   del login y era invisible e inusable (fix #68, PR #71). */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 100;
+  position: fixed; inset: 0; z-index: 600;
   background: rgba(9, 12, 22, .55);
   backdrop-filter: blur(3px);
   display: grid; place-items: center;
