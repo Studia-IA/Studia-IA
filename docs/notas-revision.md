@@ -144,11 +144,10 @@ yo como J4 delegada. Tú decides la autoría.
    Excelente**: dos clientes externos usando la app desde la URL buena, fichas
    en `docs/entrevistas/` con `PLANTILLA.md`. Protocolo listo (#56). Hacer
    antes del 12/12. **Todo el equipo.**
-2. **#65 (hector, versió 0.5.15)**: sota #19 + guard del login + merge de
-   #66. Verda i clean. **Cal aprovació (Alex, reviewer de la #19).** Fusiona
-   el que l'aprova.
-3. **#66 (carles)**: contingut ja dins de la #65; fusionar o tancar (decideix
-   Carles, avisat al PR).
+2. ~~**#65 (hector, versió 0.5.15)**~~ ✅ **FUSIONADO** (6bba339): incluye fix #19
+   (removeSession descuenta XP/racha) + guard del login (#65) + merge de #66
+   (horario de Carles). Versión 0.5.15 en main.
+3. ~~**#66 (carles)**~~ ✅ **FUSIONADO** (contenido dentro de #65).
 4. **#67 (joan)**: **no fusionar** — base 57 commits rere `main` (esborraria
    el fix #58, el CI E2E i la targeta Hoy). Joan ha de `git merge origin/main`
    i apujar versió. Si no ho fa abans del 12: tancar i el toast entra per #65.
