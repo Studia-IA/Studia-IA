@@ -71,10 +71,16 @@ para la presentación están en [`docs/demo.md`](docs/demo.md) y
   producción identificada es `https://studia-ai.netlify.app` (verificación del
   sitio detallada arriba).
 - **Calidad/CI:** GitHub Actions ejecuta `.github/workflows/ci.yml` en cada `push`
-  y cada `pull_request`. El workflow usa Ubuntu, hace checkout del repositorio,
-  configura Node.js 20 y ejecuta `node tools/check.js`. Ese chequeo cubre sintaxis,
-  rutas, versiones, iconos y anti-XSS; no es una prueba E2E del recorrido.
+  y cada `pull_request` con dos trabajos en Ubuntu y Node.js 20:
+  - `check`: ejecuta `node tools/check.js` (sintaxis, rutas, versiones, iconos y
+    anti-XSS).
+  - `e2e-mvp` («Recorrido E2E del MVP (servicios simulados)»): prepara una copia
+    aislada de la app con `tools/arnes/harness.js --full-app`, la sirve en local,
+    abre Google Chrome y ejecuta `tools/arnes/mvp.test.js`. La prueba termina con
+    código `1` si una aserción falla, Chrome reporta errores de página/consola o
+    hay peticiones locales fallidas, por lo que el trabajo falla.
   `tests.html` contiene pruebas adicionales que se ejecutan en el navegador.
+  Detalle completo en [`docs/pruebas-e2e.md`](docs/pruebas-e2e.md).
 
 La URL de Supabase y su `anon key` son configuración pública del cliente; la
 seguridad de los datos depende de RLS. Nunca publiques `service_role`, claves de
@@ -121,8 +127,51 @@ node tools/check.js     # sintaxis, rutas, versiones, iconos y anti-XSS
 
 `tests.html` contiene pruebas en navegador de piezas del núcleo. El chequeo de
 Node no sustituye el ensayo manual del recorrido de login, tarea/examen, Luna y
-pomodoro en la instancia que se vaya a presentar. El workflow CI actual no
-ejecuta pruebas E2E; no se documentan como integradas.
+pomodoro en la instancia que se vaya a presentar.
+
+### Prueba E2E del recorrido principal
+
+`tools/arnes/mvp.test.js` abre la aplicación en Google Chrome real y comprueba el
+flujo principal del MVP: inicio de sesión (con onboarding omitido) en una cuenta
+de prueba vacía, creación de una tarea, creación de un examen en el calendario,
+pregunta contextual a Luna (cuya respuesta usa el título de la tarea y del
+examen), pomodoro de 1 minuto asociado a la tarea que registra sesión, minutos,
+XP y marca la tarea como hecha, vista de Progreso con estadísticas y, tras
+recargar la página, persistencia de tarea, examen y sesión sin toasts de error.
+También verifica que no hay errores de consola ni peticiones locales fallidas.
+
+Se ejecuta automáticamente en GitHub Actions: el job `e2e-mvp` de
+`.github/workflows/ci.yml` corre en cada `push` y cada `pull_request` (con
+`timeout-minutes: 8`), sobre una copia aislada de la app servida en `127.0.0.1`.
+
+Para ejecutarla en local hacen falta Node.js 20+ y Google Chrome/Chromium (sin
+`npm install`). Son tres comandos (harness, servidor y prueba) explicados en
+[`docs/pruebas-e2e.md`](docs/pruebas-e2e.md):
+
+```bash
+node tools/arnes/harness.js --full-app
+# en otra terminal:
+ARNES_ROOT=/tmp/opencode/arnes/www node tools/arnes/serve.js 8199
+# en una tercera:
+CHROME=/usr/bin/google-chrome \
+ARNES_BASE=http://127.0.0.1:8199/index.html \
+node tools/arnes/mvp.test.js
+```
+
+**Servicios simulados:** la autenticación (`auth-mock.js` con la identidad
+ficticia `prueba-e2e@studia.test`, sin conectarse a Supabase) y la respuesta de
+Luna (marcada `[SIMULADA · E2E]`, sin llamar a la Edge Function ni a Groq).
+**Reales:** `main.js`, el router, todas las vistas y módulos (tareas, calendario,
+Luna, estudio, progreso), el temporizador, el `store`, el adaptador de
+persistencia local y el propio Chrome.
+
+**Limitaciones:** el job verifica el recorrido de interfaz y la persistencia
+local del frontend; **no** valida el login real con Supabase, ni RLS, ni el
+guardado en PostgreSQL, ni la Edge Function, ni la respuesta real de Groq, y no
+usa ni guarda credenciales. El arnés usa un perfil temporal de Chrome que se
+elimina al terminar. Que el job aparezca en el workflow no equivale a que esté
+configurado como comprobación obligatoria para fusionar (branch protection):
+eso lo debe confirmar Héctor en la configuración de `main`.
 
 ## Responsabilidades del equipo
 
@@ -177,3 +226,4 @@ precio/consumo real de IA antes de tomar decisiones comerciales.
 - [Entrevistas de validación](docs/entrevistas/)
 - [Notas de revisión](docs/notas-revision.md)
 - [Pruebas del núcleo](tests.html)
+- [Prueba E2E del recorrido MVP](docs/pruebas-e2e.md)
