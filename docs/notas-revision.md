@@ -148,14 +148,27 @@ yo como J4 delegada. Tú decides la autoría.
    (removeSession descuenta XP/racha) + guard del login (#65) + merge de #66
    (horario de Carles). Versión 0.5.15 en main.
 3. ~~**#66 (carles)**~~ ✅ **FUSIONADO** (contenido dentro de #65).
-4. **#67 (joan)**: **no fusionar** — base 57 commits rere `main` (esborraria
-   el fix #58, el CI E2E i la targeta Hoy). Joan ha de `git merge origin/main`
-   i apujar versió. Si no ho fa abans del 12: tancar i el toast entra per #65.
-5. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
+4. **#67 (joan)** ⚠️ **Revisado el 10/12: NO FUSIONAR** — base vieja (merge-base
+   `c4a8d7f`). Los 3 commits son buenos (fichas de entrevistas + checklist del
+   ensayo paso 4), pero la rama está muy detrás. Joan debe
+   `git merge origin/main` y subir versión. Si no lo hace antes del 12: cerrar
+   y hacer cherry-pick de `f5e2858 8237991 ecbb044` a main.
+5. **#68 (hector)** ✅ **Resuelto el 10/12**: el código era correcto (análisis en
+   `docs/analisis-issue-68.md`). El fallo era configuración de Supabase (URLs de
+   redirección), ya arreglada. **PR #71** abierto y en verde, pendiente de la
+   aprobación de Alex.
+6. **#69 (carles)** ✅ **Revisado el 10/12 y APROBADO** — `step=60` en inputs de
+   hora de clases (+3/-2, solo su archivo). CI verde. Pendiente de una segunda
+   aprobación para fusionar.
+7. **#70 (alex)** ✅ **Revisado el 10/12 y APROBADO** — README documenta el job
+   `e2e-mvp` real, honesto con las limitaciones. CI verde. Pendiente de una
+   segunda aprobación para fusionar. **Acción para Héctor:** marcar `check` y
+   `e2e-mvp` como obligatorias en Branch protection de `main`.
+8. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
    `https://studia-ai.netlify.app`, fer els 4 passos i registrar-ho a
    `docs/demo.md` com a "assaig del 13". Pendient només açò: mai s'ha fet el
    recorregut sencer en la URL pública.
-6. **Presentació (10 pts)**: guionista i xifres reals (12-14 €/mes, plans).
+9. **Presentació (10 pts)**: guionista i xifres reals (12-14 €/mes, plans).
    Alex + Héctor. Plan B per si la xarxa falla el dia 14 (mode local +
    `tools/cargar-datos-juan.js`).
 
