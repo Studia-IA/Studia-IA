@@ -1,19 +1,20 @@
-# Ficha de entrevista — [C01 / C02]
+# Ficha de entrevista — Alex
 
-> Copiar una ficha por cada entrevista **real**. No completar por anticipado ni
-> inventar respuestas. No guardar nombres completos, contacto, contraseñas,
-> tokens, claves ni datos que identifiquen a la persona.
+> Una ficha por cada persona del equipo y su cliente **real**. No completar por
+> anticipado ni inventar respuestas. No guardar nombres completos, contacto,
+> contraseñas, tokens, claves ni datos que identifiquen a la persona.
 >
-> **Estado:** pendiente de cerrar cita (semana del 7-11 dic). Ficha preparada
-> para la Issue #46 (V2). Rellenar **durante** la entrevista; no avanzar
-> respuestas. La observación del pomodoro puede apoyarse en
+> **Estado:** pendiente de cerrar cita (finde 12-13 dic). Ficha preparada para
+> la Issue #46 (V2): cada miembro del equipo hace **una** entrevista este finde
+> para que el lunes 14 estén las 4. Rellenar **durante** la entrevista; no
+> avanzar respuestas. La observación del pomodoro puede apoyarse en
 > `docs/entrevistas/entrevista-XX-plantilla-rellenable.md`.
 
 ## Datos de la sesión
 
-- **Código anónimo:** [C01 / C02]
+- **Código anónimo:** [asignar el día: C01/C02/C03/C04]
 - **Fecha y duración:** [fecha real] · [minutos]
-- **Entrevista:** [quién la realizó]
+- **Entrevista:** Alex
 - **Observación/toma de notas:** [quién observó, si aplica]
 - **Perfil no identificativo:** [franja de edad] · [tipo de estudios/ciclo]
 - **Dispositivo/navegador:** [móvil/ordenador y navegador]
