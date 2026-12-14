@@ -330,7 +330,7 @@
     if (!draft) draft = blankDraft();
     var profile = store.get().profile || {};
     var text = U.h('textarea.social-composer__textarea', {
-      placeholder: '¿Qué quieres compartir con la comunidad?',
+      placeholder: '¿Qué quieres compartir con la comunidad? (Pega un enlace y se añade como recurso)',
       rows: '1', maxlength: String(MAX_TEXT), 'aria-label': 'Texto de la publicación'
     });
     text.value = draft.text;
@@ -348,6 +348,9 @@
       else dupNote.setAttribute('hidden', '');
     }
 
+    function showAdv() {
+      if (adv.hasAttribute('hidden')) { adv.removeAttribute('hidden'); buildAdv(); toggle.setAttribute('aria-expanded', 'true'); }
+    }
     var adv = U.h('div.social-composer__adv', { hidden: true });
     var toggle = U.h('button.social-composer__tool', {
       type: 'button', 'aria-label': 'Opciones avanzadas de la publicación', 'aria-expanded': 'false',
@@ -357,6 +360,13 @@
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
     }, U.icon('chev-down'));
+    /* Acceso directo visible al bloque de recurso: hace el panel de enlaces
+       evidente sin pasar por «avanzadas» (en la revision del #72 se vio que
+       autodetectar la URL solo al pegar confundia a quien prueba la vista). */
+    var resourceTool = U.h('button.social-composer__tool', {
+      type: 'button', 'aria-label': 'Añadir enlace o recurso', title: 'Añadir enlace o recurso',
+      onclick: showAdv
+    }, U.icon('link'));
 
     var send = U.h('button.social-composer__send', {
       type: 'button', 'aria-label': 'Publicar', onclick: publishPost
@@ -457,7 +467,7 @@
           text,
           dupNote,
           U.h('div.row.row--between.social-composer__tools', [
-            U.h('div.row.gap-1', [toggle, U.h('span.tiny.soft.social-composer__hint', 'Ctrl+Entrar para publicar')]),
+            U.h('div.row.gap-1', [resourceTool, toggle, U.h('span.tiny.soft.social-composer__hint', 'Ctrl+Entrar para publicar')]),
             U.h('div.row.gap-2', [counter, send])
           ]),
           adv
