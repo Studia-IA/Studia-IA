@@ -213,6 +213,53 @@ comisión hipotética) o un patrocinio de 15 €/mes. Son cálculos de planifica
 hay que confirmar comisiones, impuestos, coste del dominio, planes gratuitos y
 precio/consumo real de IA antes de tomar decisiones comerciales.
 
+
+## Validación con usuarios externos (V2)
+
+Durante el 13 de diciembre de 2026 se realizaron dos entrevistas con estudiantes universitarios externos al equipo, utilizando la versión pública de Studia-IA desde dispositivos móviles.
+
+### Resultados
+
+| Aspecto | Entrevista de Héctor | Entrevista de Alex (C04) |
+|---|---|---|
+| Utilidad | 4/5 | 9/10 |
+| Facilidad de uso | 5/5 | 7/10 |
+| Confianza en Luna | 2/5 | Buena |
+| Disposición a pagar 4,99 €/mes | Probablemente pagaría | No pagaría |
+
+### Principales hallazgos
+
+- Ambos participantes identificaron aspectos mejorables en las respuestas de Luna.
+- Ambos propusieron cambios relacionados con el diseño.
+- La participante C04 completó el recorrido sin ayuda, aunque manifestó dificultades para aprender a utilizar la aplicación.
+- La adaptación a dispositivos móviles puede influir en la continuidad de uso.
+- Los dos participantes sugirieron un precio de Premium inferior al propuesto.
+
+### Mejoras propuestas para el próximo sprint
+
+| Prioridad propuesta | Mejora |
+|---|---|
+| Alta | Mejorar la contextualización, precisión y profesionalidad de las respuestas de Luna. |
+| Alta | Optimizar el diseño responsive y la navegación desde móviles. |
+| Media | Facilitar el aprendizaje inicial de las funcionalidades. |
+| Media | Evaluar diferentes precios de Premium mediante más entrevistas. |
+
+### Evidencias
+
+- [Entrevista de Héctor](docs/entrevistas/entrevista-Hector-pendiente-cita.md).
+- [Entrevista de Alex (C04)](docs/entrevistas/entrevista-Alex-pendiente-cita.md).
+
+### Limitaciones
+
+La muestra es reducida y no permite generalizar los resultados. Las valoraciones se recogieron utilizando escalas diferentes. La disposición a pagar es hipotética y no representa compras reales.
+
+Las mejoras propuestas están pendientes de priorización por parte del equipo.
+
+Validación relacionada con las Issues #33 y #46.
+
+
+
+
 ## Documentación del proyecto
 
 - [Arquitectura actual](docs/arquitectura.md)

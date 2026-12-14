@@ -91,6 +91,16 @@ function build(options) {
     html = html.replace(/<script src="assets\/js\/core\/auth\.js[^"]*"><\/script>/,
       '<script src="tools/arnes/auth-mock.js?v=test"></script>');
     html = html.replace('</head>', '<script src="tools/arnes/sim.js?v=test"></script></head>');
+    /* Fix 10/12: con auth-mock no debe quedar el auth.js real (sobrescribe Studia.auth). */
+    /* Fix 10/12 (Joan): auth.js es asincróno (espera stud iaSdkWait) y podía sobrescribir el mock. */
+    html = html.replace(/<script src="assets\/js\/core\/auth\.js[^"]*"><\/script>/g, '');
+    html = html.replace('</head>',
+      '<script id="arnesAuthOverride">(function(g){g.Studia=g.Studia||{};' +
+      'var s=g.Studia,m=s.auth,ov=false;' +
+      'Object.defineProperty(s,"auth",{configurable:true,' +
+      'get:function(){return ov?m:s.auth;},set:function(v){if(v&&v._arnesMock){m=v;ov=true;}else if(!ov){m=v;}}});' +
+      '})(window);</script></head>');
+    html = html.replace('(function (global) {\n  \'use strict\';\n\n  var SESSION_KEY', '(function (global) {\n  \'use strict\';\n  global.__ARNES_MOCK = true;\n\n  var SESSION_KEY');
     fs.writeFileSync(idx, html);
     console.log('arnes de recorrido montado en ' + WWW + ' (frontend real; auth y Luna simuladas)');
     return;
