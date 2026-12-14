@@ -137,6 +137,17 @@ yo como J4 delegada. Tú decides la autoría.
   `docs/demo.md`. Cuentas de prueba Supabase borradas.
 - **Branques**: neteja feta (20 → 6). Activar *Settings → Automatically delete
   head branches* en GitHub.
+- **Entrevista ATG (13/12)**: primera sesión externa REAL documentada (PR #77 de
+  Carles, corregido y fusionado por Héctor el 14: URL de producción, formato y
+  índice de sesiones). 1 de 4 fichas del finde. Pendientes: Joan, Héctor y Alex.
+- **Fix #68 corregido de verdad (v0.5.16, PR #71)**: el modal de recuperación
+  quedaba tapado por el login (`z-index` del modal 100 vs login 480).
+  `.modal-backdrop` pasa a 600. Probado con el arnés: 10/10 la recuperación
+  (test nuevo), E2E 38/38 sin regresión. Pendiente solo de la aprobación final
+  de Alex tras la preview (email real de recuperación).
+- **Horario de Carles (PR #69) y README E2E de Alex (PR #70)**: fusionados el 10
+  con CI en verde. Branch protection de `main`: pendientes de marcar `check` y
+  `e2e-mvp` como obligatorios (tarea de Héctor en Settings).
 
 ### Pendientes (por orden de nota)
 
@@ -148,14 +159,23 @@ yo como J4 delegada. Tú decides la autoría.
    (removeSession descuenta XP/racha) + guard del login (#65) + merge de #66
    (horario de Carles). Versión 0.5.15 en main.
 3. ~~**#66 (carles)**~~ ✅ **FUSIONADO** (contenido dentro de #65).
-4. **#67 (joan)**: **no fusionar** — base 57 commits rere `main` (esborraria
-   el fix #58, el CI E2E i la targeta Hoy). Joan ha de `git merge origin/main`
-   i apujar versió. Si no ho fa abans del 12: tancar i el toast entra per #65.
-5. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
+4. **#67 (joan)** ⚠️ **Revisado el 10/12: NO FUSIONAR** — base vieja (merge-base
+   `c4a8d7f`). Los 3 commits son buenos (fichas de entrevistas + checklist del
+   ensayo paso 4), pero la rama está muy detrás. Joan debe
+   `git merge origin/main` y subir versión. Si no lo hace antes del 12: cerrar
+   y hacer cherry-pick de `f5e2858 8237991 ecbb044` a main.
+5. **#68 (hector)** ✅ **Resuelto el 10/12**: el código era correcto (análisis en
+   `docs/analisis-issue-68.md`). El fallo era configuración de Supabase (URLs de
+   redirección), ya arreglada. **PR #71** abierto y en verde, pendiente de la
+   aprobación de Alex.
+6. ~~**#69 (carles)**~~ ✅ **FUSIONADO** (2b38584).
+7. ~~**#70 (alex)**~~ ✅ **FUSIONADO** (67ebb4a). **Acción para Héctor:** marcar
+   `check` y `e2e-mvp` como obligatorias en Branch protection de `main`.
+8. **Assaig del recorregut a la URL de producció** (12-13/12): obrir
    `https://studia-ai.netlify.app`, fer els 4 passos i registrar-ho a
    `docs/demo.md` com a "assaig del 13". Pendient només açò: mai s'ha fet el
    recorregut sencer en la URL pública.
-6. **Presentació (10 pts)**: guionista i xifres reals (12-14 €/mes, plans).
+9. **Presentació (10 pts)**: guionista i xifres reals (12-14 €/mes, plans).
    Alex + Héctor. Plan B per si la xarxa falla el dia 14 (mode local +
    `tools/cargar-datos-juan.js`).
 
