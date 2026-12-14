@@ -599,7 +599,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.18';
+  var APP_VERSION = '0.5.19';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
@@ -864,8 +864,7 @@
     setMode('in');
 
     root.appendChild(U.h('div.login-screen__box', [
-      U.h('img', { src: 'assets/img/favicon.svg', alt: '', width: '52', height: '52' }),
-      U.h('h1.login-screen__title', 'Studia-IA'),
+      U.h('img.login-screen__logo', { src: 'assets/img/logo-studia-ia.png', alt: 'Studia-IA', width: '224', height: '96' }),
       U.h('p.login-screen__sub', 'Organiza tu curso: tareas, horario, pomodoro y Luna.'),
       form,
       U.h('button.btn.btn--link', { type: 'button', onclick: showForgotPassword }, '¿Has olvidado tu contraseña?')
