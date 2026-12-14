@@ -1,9 +1,27 @@
-# Protocolo de validación con estudiantes
+# Validación con estudiantes
 
-Guía para las pruebas de la Issue V1/V2 y plantilla de registro. **Aún no hay
-entrevistas ni resultados documentados**: se rellenará una ficha por sesión
-realizada usando [`PLANTILLA.md`](PLANTILLA.md). No completes una ficha a partir
-de una simulación del equipo.
+## Estado de validación
+
+**14/12/2026 · Dos entrevistas documentadas.** El 13/12 dos estudiantes
+universitarios externos al equipo probaron la aplicación pública desde el móvil.
+El [README del proyecto](../../README.md#validación-con-usuarios-externos)
+recoge sus valoraciones, las limitaciones de la muestra y las mejoras propuestas.
+
+- **V1 · [#33](https://github.com/Studia-IA/Studia-IA/issues/33#issuecomment-7695737642), cerrada:** se alcanzó el mínimo de dos participantes externos.
+- **V2 · [#46](https://github.com/Studia-IA/Studia-IA/issues/46#issuecomment-7589649132), abierta:** el equipo acordó reunir cuatro fichas, una por miembro. Las de Joan y Carles siguen sin resultados en `main`.
+
+## Índice de sesiones
+
+| Código del índice | Responsable y ficha | Fecha de la sesión | Perfil | Estado en `main` |
+|---|---|---|---|---|
+| C01 | [Joan](entrevista-Joan-pendiente-cita.md) | — | — | Pendiente de documentar; solo plantilla. |
+| C02 | [Carles](entrevista-Carles-pendiente-cita.md) | — | — | Pendiente de documentar; solo plantilla. |
+| C03 (previsto) | [Héctor](entrevista-Hector-pendiente-cita.md) | 13/12/2026 | Primer curso universitario | Realizada y documentada parcialmente. No consta el resultado de la recarga. |
+| C04 | [Alex](entrevista-Alex-pendiente-cita.md) | 13/12/2026 | Primer curso universitario | Realizada y documentada. Consta la recarga, sin detalle de los datos comprobados. |
+
+Los nombres de archivo conservan `pendiente-cita`. C01–C03 son las referencias
+previstas en el índice; solo C04 figura como código en su ficha. La de Héctor
+indica «13/12» y el cierre de la #33 confirma la fecha de ambas sesiones.
 
 ## Objetivo y participantes
 
@@ -14,11 +32,8 @@ equipo**, mayor de edad y que estudie un ciclo formativo o una formación
 equivalente. El caso de referencia del producto es Juan, estudiante de Mecánica;
 no se debe pedir al participante que interprete a Juan ni sugerirle respuestas.
 
-- **Mínimo de esta Issue:** dos clientes externos completan una sesión real
-  (V1/V2 del roadmap).
-- **Objetivo ampliado del README anterior:** cinco estudiantes en total. Las dos
-  sesiones de esta ronda cuentan para ese objetivo si cumplen el perfil; no son
-  una muestra representativa ni permiten generalizar resultados.
+- Usa una copia de [`PLANTILLA.md`](PLANTILLA.md) por sesión real. Las
+  simulaciones del equipo y las plantillas en blanco no cuentan como entrevistas.
 - No reclutar a miembros del equipo como clientes. Registrar solo un código
   (`C01`, `C02`), franja de edad y tipo de estudios; no incluir apellidos,
   teléfono, correo, centro concreto ni otros datos identificativos.
@@ -140,7 +155,7 @@ paso; no sigas como si hubiera funcionado.
 
 ## Cómo sintetizar y convertir resultados en mejoras
 
-Tras completar las dos sesiones requeridas:
+Al incorporar una nueva ficha:
 
 1. Actualiza el índice de entrevistas con códigos anónimos y fechas reales.
 2. Compara los pasos y registra patrones observados, desacuerdos y casos
@@ -151,22 +166,19 @@ Tras completar las dos sesiones requeridas:
    ideas opcionales.
 4. El equipo prioriza y abre Issues para cambios aprobados. No cambies código
    desde una entrevista ni prometas una fecha al participante.
-5. Cuando existan resultados reales y las decisiones estén acordadas, Alex
-   actualiza README v2 con método/muestra, hallazgos observados, cambios
-   realizados y límites de la validación. V3 **no se redacta antes** de las
-   sesiones ni contiene resultados supuestos.
+5. Alex actualiza el README con la muestra, los hallazgos y los límites de la
+   validación. Distingue las propuestas de los cambios ya realizados.
 
 ## Coordinación con las Issues del equipo
 
 - **V1 (equipo):** reclutar y acordar fechas con al menos dos estudiantes
   externos. Cada entrevista debe estar identificada solo con código anónimo.
-- **V2 (Joan + Carles):** realizar/observar sesiones y completar una copia de
+- **V2 (cada miembro del equipo):** observar la sesión y completar una copia de
   [`PLANTILLA.md`](PLANTILLA.md) por cliente. El guion técnico de Joan para el
   pomodoro está en [`../joan-paso4.md`](../joan-paso4.md); úsalo para preparar la
   funcionalidad, pero registra en la ficha solo lo que el participante hizo y
   dijo. No crear registros duplicados allí.
-- **V3 (Alex):** sintetizar las fichas reales y actualizar README v2 después de
-  las sesiones. Este protocolo y la plantilla no son resultados de entrevistas.
+- **V3 (Alex):** sintetizar las fichas reales en el README del proyecto.
 - **S1 (Carles):** los datos de Juan son para ensayar la demo. Para observar si
   una persona sabe crear su tarea/examen, utiliza una cuenta aislada vacía en
   lugar de cargarle esos datos previamente.
@@ -179,17 +191,17 @@ contacto ni otros identificadores.
 | Código | Estado | Perfil no identificativo | Fecha | Responsable de registro |
 |---|---|---|---|---|
 | ATG | Realizada | 16 · 1º grado medio · ordenador | 13/12/2026 | Carles |
-| C01 | Pendiente de cita | — | — | Joan |
-| C03 | Pendiente de cita | — | — | Héctor |
-| C04 | Pendiente de cita | — | — | Alex |
+| — | Realizada | 18 años · 1º de carrera · móvil | 13/12/2026 | Héctor |
+| — | Realizada | 15 · 4º ESO · ordenador | 13/12/2026 | Joan |
+| C04 | Realizada | 18–24 · Magisterio Infantil (universitaria) · móvil | 13/12/2026 | Alex |
 
-Ficha de la sesión realizada: [`entrevista-Carles-pendiente-cita.md`](entrevista-Carles-pendiente-cita.md) (PR #77).
+Fichas: [`entrevista-Carles-pendiente-cita.md`](entrevista-Carles-pendiente-cita.md) (ATG) · [`entrevista-Hector-pendiente-cita.md`](entrevista-Hector-pendiente-cita.md) · [`entrevista-Joan-pendiente-cita.md`](entrevista-Joan-pendiente-cita.md) · [`entrevista-Alex-pendiente-cita.md`](entrevista-Alex-pendiente-cita.md) (C04). Síntesis conjunta en [`SINTESIS-VALIDACION.md`](SINTESIS-VALIDACION.md).
 
 ## Estado de validación
 
-- Entrevistas realizadas: **1 de 4** (ATG, Carles, 13/12; ver ficha).
-- Hallazgos/resultados: **pendientes de obtener en sesiones reales**.
-- Próximo paso: **cada miembro del equipo (Joan, Carles, Héctor, Alex) hace una
-  entrevista este finde 12-13 dic** con su ficha
-  (`entrevista-<nombre>-pendiente-cita.md`); el lunes 14 deben estar las 4 en
-  `main` (Issue #46 / V2).
+- Entrevistas realizadas: **4 de 4** (ATG/Carles, Héctor, Joan y C04/Alex, todas
+  el 13/12). Dos participantes son menores (16 y 15): fuera del perfil prioritario
+  del protocolo, registrado como limitación.
+- Hallazgos/resultados: **síntesis realizada** → `SINTESIS-VALIDACION.md`
+  (patrones, errores E1–E10 y mejoras L/M/T priorizadas).
+- V3 (README con muestra y límites): pendiente, con la síntesis ya lista.

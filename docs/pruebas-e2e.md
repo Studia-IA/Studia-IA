@@ -10,7 +10,7 @@ persistencia tras recargar.
 Requisitos: Node.js 20 o superior y Google Chrome/Chromium. No hace falta
 `npm install` ni instalar paquetes.
 
-Desde la raíz del repositorio:
+Desde la raíz del repositorio, en Linux con Bash como en el CI:
 
 ```bash
 node tools/arnes/harness.js --full-app
@@ -20,8 +20,6 @@ En una segunda terminal, sirve la copia temporal y deja ese servidor ejecutándo
 
 ```bash
 ARNES_ROOT=/tmp/opencode/arnes/www node tools/arnes/serve.js 8199
-```
-
 ```
 
 En una tercera terminal, ejecuta el recorrido:
@@ -40,15 +38,17 @@ finalizar.
 ## Qué servicios se simulan y cuáles son reales
 
 El job `e2e-mvp` de `.github/workflows/ci.yml` se ejecuta en cada `push` y cada
-Pull Request. Usa el `harness.js` existente y conserva `main.js`, el router, las
-vistas, los módulos de tareas/calendario/Luna/estudio/progreso y el timer reales.
-En la copia temporal:
+Pull Request. Usa `harness.js` y conserva `main.js`, el router, las vistas y la
+lógica real de tareas, calendario, Luna, estudio y progreso. En la copia temporal:
 
 - **Autenticación simulada:** `auth-mock.js` presenta una identidad ficticia
   (`prueba-e2e@studia.test`) y no se conecta a Supabase.
 - **Respuesta de Luna simulada:** devuelve una respuesta marcada
   `[SIMULADA · E2E]` construida a partir del contexto real que prepara el módulo
   (tarea y examen). No llama a la Edge Function ni a Groq.
+- **Pomodoro:** la prueba configura un minuto en la interfaz y acelera el reloj
+  del navegador durante la cuenta atrás. Comprueba el registro de la sesión,
+  los XP y la tarea completada.
 - **Datos aislados:** cada ejecución inicia con un perfil temporal de Chrome y
   `localStorage` vacío. Los registros de tarea, examen, sesión y progreso los
   escriben y leen el `store` y el adaptador local reales de la app. El perfil se
@@ -63,11 +63,14 @@ remotos. Para probar esos servicios hace falta un proyecto/cuenta Supabase de
 prueba aislada y secretos configurados por el equipo; nunca se deben reutilizar
 cuentas personales/de producción ni incluir credenciales en código o logs.
 
-**Bloqueante detectado para una prueba remota:** en el `main` revisado,
-`assets/js/core/db.js` inicia con `localAdapter` y no se encontró una llamada a
-`Studia.db.use('supabase')` en el código JavaScript. Héctor debe confirmar/corregir
-la selección del adaptador (fuera del alcance de esta Issue) antes de afirmar que
-el recorrido persiste en PostgreSQL mediante RLS.
+**Persistencia remota ([#53](https://github.com/Studia-IA/Studia-IA/issues/53),
+cerrada):** `main.js` llama a `Studia.db.use('auto')` al arrancar y `store.js`
+selecciona el adaptador al cambiar de sesión. El
+[PR #58](https://github.com/Studia-IA/Studia-IA/pull/58) documenta la prueba
+con Supabase: una tarea guardada en `state` se recuperó desde otro perfil de
+Chrome con la misma cuenta y no era visible para otra cuenta. En el E2E de CI,
+`auth-mock.js` no aporta un cliente de Supabase y `db.js` usa el almacenamiento
+local.
 
 ## Relación con las pruebas existentes
 
