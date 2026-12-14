@@ -599,7 +599,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.17';
+  var APP_VERSION = '0.5.18';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
