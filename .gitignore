@@ -4,5 +4,7 @@ desktop.ini
 *.log
 .env
 node_modules/
+# originales de trabajo del logo (los exportados viven en assets/img)
+logo/
 .vscode/
 .idea/
