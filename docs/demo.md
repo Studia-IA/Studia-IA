@@ -3,23 +3,22 @@
 **Demo:** lunes 14 de diciembre de 2026 · **Duración:** 5 minutos  
 **Cliente de referencia:** Juan, 19 años, estudiante de Mecánica. Le cuesta
 empezar a estudiar y organizarse antes de un examen.  
-**URL de producción:** <https://studia-ai.netlify.app> (comprobada el 4/12: sirve la app, versión 0.5.11).
-Ojo: <https://studia-ia.netlify.app> (con «ia») es **otra aplicación** ajena al proyecto; no la uséis nunca.
+**URL de producción:** <https://studia-ai.netlify.app>
 
-> Estado del alcance revisado el 1 de diciembre de 2026. «Implementado» describe
-> lo que está integrado en `main`; no significa que se haya validado ya en un
-> ensayo completo de la demo. Las piezas pendientes deben comprobarse en `main`
-> antes de presentarlas como terminadas.
+> **Revisión del 14/12/2026.** Netlify sirve Studia-IA y Chrome cargó el
+> formulario de acceso. La [versión pública](../README.md#aplicación-pública)
+> indica **0.5.11** y `main` (`09e2952`) **0.5.15**. Confirmar el despliegue y
+> ensayar el recorrido autenticado con la cuenta de demo antes de presentar.
 
 ## Guion de cinco minutos
 
 | Tiempo | Paso y acción | Qué explicar / comprobar |
 |---|---|---|
 | 0:00–0:45 | **1. Entrar.** Abrir la URL pública e iniciar sesión con la cuenta de demostración preparada por el equipo. Mostrar el panel de Juan, su objetivo y su racha. | Presentar el problema: Juan necesita saber por dónde empezar. No mostrar ni dictar contraseñas en público. Confirmar previamente que la cuenta de demo puede iniciar sesión. |
-| 0:45–1:45 | **2. Organizarse.** Crear una tarea vinculada a una asignatura y registrar un examen próximo. Recargar y comprobar que siguen ahí. | La persistencia debe verificarse en el entorno de demo antes de la presentación. Si se usa el botón/script de datos de Juan, explicar qué datos carga y no editar datos reales del cliente. |
-| 1:45–3:00 | **3. Pedir ayuda a Luna.** Preguntar: «¿Qué debería estudiar esta semana para preparar mi examen?» Mostrar la respuesta contextual. | Luna puede recibir contexto de tareas, examen y estudio. Explicar con precisión qué contexto utiliza y no presentar una respuesta generada como consejo infalible. |
-| 3:00–4:30 | **4. Empezar a estudiar.** Iniciar un pomodoro asociado a la tarea y mostrar el estado del temporizador. En el ensayo, completar una sesión y comprobar el cambio de progreso/racha. | No esperar 25 minutos durante la demo: ensayar antes el cierre de sesión y mostrar el resultado ya comprobado. No fingir que una sesión se completó si no se ha completado. |
-| 4:30–5:00 | **Cierre.** Resumir el ciclo: organizar → recibir una sugerencia → estudiar. Indicar brevemente qué queda fuera y el siguiente paso de desarrollo. | Aclarar cualquier simulación y las limitaciones sin prometer fechas no acordadas. |
+| 0:45–1:45 | **2. Organizarse.** En Tareas, crear una tarea. En Calendario → Acciones rápidas → Examen, guardar un examen con fecha. | Recargar y localizar los dos registros por su título. Distinguirlos de los datos de ejemplo. |
+| 1:45–3:00 | **3. Pedir ayuda a Luna.** Preguntar: «¿Qué debería estudiar esta semana para preparar mi examen?». | Contrastar la respuesta con las tareas pendientes y el próximo examen. Si aparece el aviso de modo sin conexión, explicar que ha respondido el motor local. |
+| 3:00–4:30 | **4. Estudiar.** En Estudio, asociar la tarea creada, comprobar que el reloj marca `01:00` y pulsar **Empezar**. Dejar que termine. | Mostrar el aviso de XP y racha, la tarea completada y los minutos de **Hoy** en Progreso. La racha cuenta días: otra sesión el mismo día suma minutos y XP, sin añadir otro día. |
+| 4:30–5:00 | **Cierre.** Resumir el ciclo: organizar → recibir una sugerencia → estudiar. | Explicar que la mejora a Premium solo muestra un aviso, sin cobro. Mencionar que ambas entrevistas señalaron mejoras en Luna y en el diseño. |
 
 ### Preparación antes de presentar
 
@@ -27,8 +26,9 @@ Ojo: <https://studia-ia.netlify.app> (con «ia») es **otra aplicación** ajena 
   fusionados en `main` y publicados.
 - Probar en la URL de producción el acceso, la creación/recarga de tarea y
   examen, la respuesta de Luna y el resultado del pomodoro.
-- Preparar una cuenta de demostración y datos ficticios de Juan; evitar cuentas,
-  nombres o información personal de clientes externos.
+- Usar una cuenta de demostración con una asignatura y datos ficticios. En
+  **Estudio → Ajustes del temporizador**, poner **Foco (min)** a **1** y
+  desactivar **Descanso automático**. Anotar los minutos y la racha de partida.
 - Ensayar una vez con cronómetro y anotar qué cuenta y qué preguntas se usarán.
 - Preparar una grabación breve del recorrido funcional como respaldo. La
   grabación es una contingencia por conectividad, no evidencia de funcionamiento
@@ -36,17 +36,34 @@ Ojo: <https://studia-ia.netlify.app> (con «ia») es **otra aplicación** ajena 
 
 ## Estado de funcionalidades
 
-| Funcionalidad | Estado al revisar `main` | Cómo presentarla |
+Los cuatro pasos están integrados en `main`. La tabla distingue el código
+disponible de lo observado en cada entorno.
+
+| Funcionalidad | Estado en `main` | Evidencia y límites |
 |---|---|---|
-| Inicio de sesión con Supabase y RLS | **Hecha e integrada** | Ensayar con cuenta de demo; no mostrar credenciales. |
-| Panel con racha y objetivo, paso 1 | **Hecha e integrada** (PR #39) | Validar los datos de Juan y la cuenta de demo antes del ensayo. |
-| Luna contextual/proactiva, paso 3 | **Hecha e integrada** (PR #39) | Probar respuesta y disponibilidad de la IA real antes de presentar. |
-| Crear tarea y examen y confirmar persistencia, paso 2 | **En revisión** (PR #38, cambios pedidos) | Probar en `main` tras fusionarse; hasta entonces, crear la tarea/examen a mano en el ensayo. |
-| Datos ficticios precargados de Juan | **Hecho** (`tools/paso4-demo.js`, PR #40) | Pegar el script en la consola (F12) con la app abierta; carga asignaturas, tareas, examen y racha de Juan. Explicar qué datos carga. |
-| Pomodoro terminado que actualiza la racha/progreso, paso 4 | **Pendiente de integrar/verificar** en `main` | Completarlo y probarlo antes de usar este paso como resultado real. |
-| Pago/Premium | **Simulado** | El acceso/pago no se cobra; decir que la monetización no está implementada. |
-| Luna trabajando con apuntes (RAG) | **Pendiente / fuera del MVP** | No atribuirle lectura de documentos que no se haya implementado. |
-| Sincronización con Google/Outlook, panel de administración y pagos Stripe | **Fuera del MVP** | Mencionarlos solo como ideas futuras, no como funciones disponibles. |
+| 1 · Acceso con Supabase y panel | **Integrado** | [#23](https://github.com/Studia-IA/Studia-IA/issues/23): racha, objetivo y tareas pendientes. La incidencia de recuperación de contraseña sigue abierta ([#68](https://github.com/Studia-IA/Studia-IA/issues/68)). |
+| 2 · Crear tarea y examen con fecha | **Integrado** | [#34](https://github.com/Studia-IA/Studia-IA/issues/34#issuecomment-7382527407): creación desde la interfaz y comprobación tras recargar. |
+| Guardado por usuario en Supabase | **Integrado** | [#53](https://github.com/Studia-IA/Studia-IA/issues/53), [PR #58](https://github.com/Studia-IA/Studia-IA/pull/58): se comprobó una tarea en `state`, su lectura desde otro perfil de Chrome con la misma cuenta y el aislamiento entre cuentas (RLS). |
+| 3 · Luna proactiva y chat contextual | **Integrado** | [#24](https://github.com/Studia-IA/Studia-IA/issues/24): el panel calcula el aviso localmente. El chat usa `luna-chat` y Groq con sesión; si falla la llamada, puede responder el motor local. |
+| 4 · Pomodoro y progreso | **Integrado** | [#35](https://github.com/Studia-IA/Studia-IA/issues/35) y [#57](https://github.com/Studia-IA/Studia-IA/issues/57): foco desde 1 min, sesión, XP, racha y progreso. Al terminar hay aviso y, si el usuario permite animaciones, confeti. |
+| Datos ficticios de Juan | **Integrados** | [#36](https://github.com/Studia-IA/Studia-IA/issues/36): «Cargar datos de Juan» en el perfil añade tres tareas y dos exámenes, uno para mañana ([script](../tools/cargar-datos-juan.js)). |
+| Mejora a Premium | **Simulada** | Mensaje informativo, sin suscripción ni cobro. |
+| RAG sobre apuntes, sincronización con Google/Outlook, administración y Stripe | **Fuera del MVP** | [Recortes de la decisión 004](decisiones.md#recortes-y-justificación). |
+
+Para ensayar solo el paso 4, [`tools/paso4-demo.js`](../tools/paso4-demo.js)
+**reemplaza el estado** de la cuenta con una racha y sesiones ficticias. Usarlo
+solo en una cuenta de ensayo, antes de crear los datos del recorrido.
+
+### Evidencias para la defensa
+
+- **13/12 · Uso en la URL pública.** Las [dos entrevistas en móvil](entrevistas/README.md)
+  registran los cuatro pasos. Solo C04 registra la recarga y no detalla los
+  datos comprobados. Las fichas no identifican qué motor respondió en Luna.
+- **14/12 · [CI de `09e2952`](https://github.com/Studia-IA/Studia-IA/actions/runs/49266539063).**
+  Pasaron `check` y `e2e-mvp` ([#32](https://github.com/Studia-IA/Studia-IA/issues/32)).
+  El [E2E](pruebas-e2e.md) usa Chrome con acceso y respuesta de Luna simulados,
+  reloj acelerado y persistencia local. No prueba los servicios remotos ni el
+  despliegue.
 
 ## Plan B
 
@@ -67,14 +84,11 @@ no afirma que ya existan.
 
 ## Próximo sprint (después de la demo)
 
-Priorizar, a partir de las pruebas y del feedback real recogido, la fiabilidad
-del recorrido y las mejoras que más bloqueen a estudiantes. La hoja de ruta
-actual deja fuera del alcance inmediato el refactor de `main.js`, el gating real
-Free/Premium, RAG sobre apuntes, sincronización con Google/Outlook, el panel de
-administración y los pagos reales con Stripe. La prioridad concreta del sprint
-se decidirá con el equipo tras revisar resultados; no se presupone que estas
-funciones tengan fecha comprometida.
-
+Revisar las [propuestas recogidas en las entrevistas](../README.md#validación-con-usuarios-externos):
+mejorar el contexto y el tono de Luna, la navegación móvil y el aprendizaje
+inicial, y contrastar el precio de Premium con más estudiantes. El equipo aún
+debe decidir las prioridades. Los [recortes de alcance](decisiones.md#recortes-y-justificación)
+siguen sin fecha comprometida.
 
 ---
 
@@ -85,13 +99,16 @@ funciones tengan fecha comprometida.
 | Paso | Resultado | Detalle |
 |---|---|---|
 | 1 · Panel de Juan | ✅ | Saludo real ("Buenas tardes, Juan"), racha visible, Luna proactiva con aviso según datos. |
-| 2 · Crear tarea y examen | ✅ | Creados desde la UI (modal de tareas y Acciones rápidas del calendario). Recargada la página, persisten (Supabase). Panel muestra «Examen en 3 días». |
+| 2 · Crear tarea y examen | ✅ | Creados desde la interfaz y visibles tras recargar en el mismo navegador. El panel mostró «Examen en 3 días». |
 | 3 · Luna proactiva + IA | ✅ | El nudge reacciona al examen próximo («Luna: Examen Mecánica en 3 días»). Con *Preguntar a Luna*, la IA real (Edge → Groq) responde con plan de estudio contextualizado. |
 | 4 · Pomodoro → racha | ✅ | Pomodoro real de 1 minuto terminado: sesión registrada (+16 XP, objetivo al día, racha 0→1, Progreso con gráfica). |
 | Consola | ✅ | Sin errores durante todo el recorrido (~100 s). |
 
-**Tiempo total simulado:** ~97 s (sin contar esperas de red) — el recorrido en vivo cabe de sobra en los 2:30 del guion.
+**Tiempo total simulado:** ~97 s sin contar esperas de red. Es el tiempo del
+ensayo automatizado, no el de la presentación en vivo.
 
-**Avisos:**
-1. La URL pública Netlify **no está servida de este repo** (ver issue #51). Hasta reconectar el deploy, la demo se ensaya en local.
-2. El pomodoro de 1 min (PR #40) queda perfecto para el ensayo; en el guion el paso 4 ya no necesita "comprobar antes el cierre".
+**Alcance del ensayo:** `4dae076` es anterior al PR #58. La recarga de este
+ensayo acredita persistencia en el navegador; la prueba de guardado remoto
+corresponde al PR #58. La incidencia de dominio de Netlify se resolvió con la
+URL `studia-ai.netlify.app` ([#51](https://github.com/Studia-IA/Studia-IA/issues/51)
+y [#59](https://github.com/Studia-IA/Studia-IA/issues/59), cerradas).

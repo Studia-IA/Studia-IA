@@ -6,26 +6,23 @@ Luna, un asistente conectado a IA. La demo de la versión 0.1 se centra en **Jua
 un estudiante de 19 años de grado medio de Mecánica que procrastina y se agobia
 cuando no sabe por dónde empezar.
 
-**Estado de la documentación:** 1 de diciembre de 2026 · **Demo prevista:** 14 de
-diciembre de 2026.
+**Revisión para la defensa del 14/12/2026** · La v0.1 identifica la entrega del
+curso. La versión técnica de `main` en `09e2952` es **0.5.15**.
 
 ## Aplicación pública
 
-- **URL pública de producción verificada:**
-  <https://studia-ai.netlify.app>.
-- **Verificación (1/12/2026):** la página devuelve la aplicación Studia-IA (shell
-  de la app con la navegación de Panel, Luna, Tareas, Asignaturas, Calendario,
-  Horario, Estudio y Progreso). Se comprobó la identidad del sitio, no el inicio
-  de sesión ni el recorrido completo autenticado.
-- **Importante:** <https://studia-ia.netlify.app> (con «ia») sirve otra aplicación,
-  «Studia.app», un generador de quizzes con Claude AI. No es el dominio de
-  producción de este proyecto.
-- Panel de gestión de Netlify (acceso del equipo):
-  <https://app.netlify.com/projects/studia-ia>.
+**URL de la demo: <https://studia-ai.netlify.app>.** El 14/12/2026 respondió
+con HTTP 200 y Chrome cargó el formulario de acceso de Studia-IA en un perfil
+limpio. `studia-ia.netlify.app` (con «ia») corresponde a otra aplicación.
+Las incidencias de dominio [#51](https://github.com/Studia-IA/Studia-IA/issues/51)
+y [#59](https://github.com/Studia-IA/Studia-IA/issues/59) están cerradas.
 
-La respuesta permite identificar el sitio de producción, pero no confirma que
-Auth y el recorrido completo funcionen; hay que ensayarlos antes de la demo y
-mantener sincronizada la URL de [`docs/demo.md`](docs/demo.md).
+**Antes de presentar:** el HTML y `assets/js/main.js` públicos indican
+**0.5.11**, frente a **0.5.15** en `main`. El `main.js` publicado aún no incluye
+la [corrección del arranque sin estado](https://github.com/Studia-IA/Studia-IA/commit/b57486a9e7e8e9094edad9ae18937c763260754b).
+Revisar el [despliegue de Netlify](https://app.netlify.com/projects/studia-ai)
+y ensayar los [cuatro pasos](docs/demo.md) con la cuenta de demostración.
+La comprobación del 14/12 llegó hasta el formulario, sin iniciar sesión.
 
 ## Funcionalidades y alcance
 
@@ -38,19 +35,17 @@ El repositorio contiene actualmente:
   clave privada de Groq permanece en los Secrets del servidor. Hay un motor
   local alternativo si la llamada remota no está disponible. Luna no interpreta
   apuntes subidos ni es un sistema RAG.
-- **Preparación de demo:** panel y Luna del recorrido (PR #39), pomodoro
-  configurable y carga de datos ficticios de Juan (PR #40). El recorrido completo
-  debe ensayarse en una instancia que esté realmente desplegada antes de
-  declararlo validado.
+- **Recorrido integrado:** panel con racha y objetivo → crear tarea y examen →
+  consultar a Luna → completar un pomodoro y ver el progreso. Para preparar la
+  cuenta, «Cargar datos de Juan» añade tres tareas y dos exámenes ficticios
+  ([script de la demo](tools/cargar-datos-juan.js)).
 - **Simulado/no comercial:** Premium no procesa pagos; el plan y el acceso
   Premium no equivalen a una suscripción cobrada. No se ofrece checkout.
 - **Fuera del alcance actual:** RAG sobre apuntes, sincronización con Google o
   Outlook, panel de administración para usuarios y pagos reales con Stripe.
 
-La disponibilidad en el repositorio no garantiza que cada función esté
-disponible en la URL pública indicada arriba. El alcance detallado y los estados
-para la presentación están en [`docs/demo.md`](docs/demo.md) y
-[`docs/decisiones.md`](docs/decisiones.md).
+El [guion de la demo](docs/demo.md) detalla las evidencias de cada paso y la
+[decisión 004](docs/decisiones.md) explica los recortes de alcance.
 
 ## Tecnologías y arquitectura
 
@@ -66,10 +61,8 @@ para la presentación están en [`docs/demo.md`](docs/demo.md) y
 - **Asistente:** Supabase Edge Function `luna-chat` valida el JWT y llama al
   modelo `openai/gpt-oss-20b` a través de Groq. `GROQ_API_KEY` es un secreto del
   servidor y no debe añadirse al frontend ni al repositorio.
-- **Publicación:** Netlify sirve los archivos estáticos por HTTPS; el despliegue
-  está configurado para publicarse al fusionar cambios en `main`. La URL de
-  producción identificada es `https://studia-ai.netlify.app` (verificación del
-  sitio detallada arriba).
+- **Publicación:** Netlify sirve los archivos estáticos por HTTPS. La
+  [versión pública comprobada](#aplicación-pública) difiere de la de `main`.
 - **Calidad/CI:** GitHub Actions ejecuta `.github/workflows/ci.yml` en cada `push`
   y cada `pull_request` con dos trabajos en Ubuntu y Node.js 20:
   - `check`: ejecuta `node tools/check.js` (sintaxis, rutas, versiones, iconos y
@@ -94,8 +87,8 @@ Groq, contraseñas ni tokens de usuarios.
   sesión requiere un origen HTTP.
 - Navegador moderno y conexión a Internet para iniciar sesión y usar Supabase y
   Luna remota.
-- Node.js **20 o superior**, únicamente para ejecutar `tools/check.js` desde la
-  terminal. No hay `npm install` ni dependencias locales que instalar.
+- Node.js **20 o superior** para `tools/check.js` y la prueba E2E. No hay
+  `npm install` ni dependencias locales que instalar.
 
 ## Clonar y ejecutar en local
 
@@ -145,7 +138,7 @@ Se ejecuta automáticamente en GitHub Actions: el job `e2e-mvp` de
 `timeout-minutes: 8`), sobre una copia aislada de la app servida en `127.0.0.1`.
 
 Para ejecutarla en local hacen falta Node.js 20+ y Google Chrome/Chromium (sin
-`npm install`). Son tres comandos (harness, servidor y prueba) explicados en
+`npm install`). Estos comandos para Linux (Bash) se explican en
 [`docs/pruebas-e2e.md`](docs/pruebas-e2e.md):
 
 ```bash
@@ -162,8 +155,8 @@ node tools/arnes/mvp.test.js
 ficticia `prueba-e2e@studia.test`, sin conectarse a Supabase) y la respuesta de
 Luna (marcada `[SIMULADA · E2E]`, sin llamar a la Edge Function ni a Groq).
 **Reales:** `main.js`, el router, todas las vistas y módulos (tareas, calendario,
-Luna, estudio, progreso), el temporizador, el `store`, el adaptador de
-persistencia local y el propio Chrome.
+Luna, estudio, progreso), la lógica del temporizador (con reloj acelerado),
+el `store`, la persistencia local y el propio Chrome.
 
 **Limitaciones:** el job verifica el recorrido de interfaz y la persistencia
 local del frontend; **no** valida el login real con Supabase, ni RLS, ni el
@@ -213,10 +206,14 @@ comisión hipotética) o un patrocinio de 15 €/mes. Son cálculos de planifica
 hay que confirmar comisiones, impuestos, coste del dominio, planes gratuitos y
 precio/consumo real de IA antes de tomar decisiones comerciales.
 
+## Validación con usuarios externos
 
-## Validación con usuarios externos (V2)
-
-Durante el 13 de diciembre de 2026 se realizaron dos entrevistas con estudiantes universitarios externos al equipo, utilizando la versión pública de Studia-IA desde dispositivos móviles.
+El **13/12/2026**, dos estudiantes universitarios externos al equipo probaron
+la versión pública de Studia-IA desde dispositivos móviles. Con estas dos
+entrevistas se cerró la [#33 (V1)](https://github.com/Studia-IA/Studia-IA/issues/33).
+La [#46 (V2)](https://github.com/Studia-IA/Studia-IA/issues/46) sigue abierta:
+el equipo acordó reunir cuatro fichas y en `main` faltan los resultados de
+Joan y Carles. Ver el [índice de sesiones](docs/entrevistas/README.md).
 
 ### Resultados
 
@@ -246,19 +243,18 @@ Durante el 13 de diciembre de 2026 se realizaron dos entrevistas con estudiantes
 
 ### Evidencias
 
-- [Entrevista de Héctor](docs/entrevistas/entrevista-Hector-pendiente-cita.md).
-- [Entrevista de Alex (C04)](docs/entrevistas/entrevista-Alex-pendiente-cita.md).
+- [Entrevista de Héctor](docs/entrevistas/entrevista-Hector-pendiente-cita.md):
+  registro parcial; la comprobación de la recarga quedó sin anotar.
+- [Entrevista de Alex (C04)](docs/entrevistas/entrevista-Alex-pendiente-cita.md):
+  consta el recorrido con recarga, sin precisar qué datos se comprobaron.
 
 ### Limitaciones
 
-La muestra es reducida y no permite generalizar los resultados. Las valoraciones se recogieron utilizando escalas diferentes. La disposición a pagar es hipotética y no representa compras reales.
+La muestra es pequeña y universitaria: no permite generalizar a estudiantes de
+ciclos formativos. Las escalas distintas impiden comparar directamente las
+valoraciones. La disposición a pagar es hipotética y no representa compras reales.
 
 Las mejoras propuestas están pendientes de priorización por parte del equipo.
-
-Validación relacionada con las Issues #33 y #46.
-
-
-
 
 ## Documentación del proyecto
 
