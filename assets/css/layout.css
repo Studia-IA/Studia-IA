@@ -38,15 +38,11 @@
   padding: 4px 8px 14px;
 }
 .brand__mark {
-  width: 40px; height: 40px;
-  display: grid; place-items: center;
+  width: 42px; height: 42px; flex: none;
+  object-fit: cover; object-position: center;
   border-radius: 12px;
-  background: linear-gradient(140deg, #a78bfa, #7c3aed);
-  color: #fff;
-  font-weight: 800;
-  font-size: 1.15rem;
-  box-shadow: 0 8px 18px -6px rgba(124, 58, 237, .9), inset 0 1px 0 rgba(255, 255, 255, .25);
-  letter-spacing: -.04em;
+  background: #fff;
+  box-shadow: 0 8px 18px -6px rgba(124, 58, 237, .9), inset 0 0 0 1px rgba(255, 255, 255, .25);
 }
 .brand__dot { color: var(--mint-500); }
 .brand__text { display: flex; flex-direction: column; line-height: 1.2; }
