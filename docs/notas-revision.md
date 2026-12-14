@@ -137,6 +137,17 @@ yo como J4 delegada. Tú decides la autoría.
   `docs/demo.md`. Cuentas de prueba Supabase borradas.
 - **Branques**: neteja feta (20 → 6). Activar *Settings → Automatically delete
   head branches* en GitHub.
+- **Entrevista ATG (13/12)**: primera sesión externa REAL documentada (PR #77 de
+  Carles, corregido y fusionado por Héctor el 14: URL de producción, formato y
+  índice de sesiones). 1 de 4 fichas del finde. Pendientes: Joan, Héctor y Alex.
+- **Fix #68 corregido de verdad (v0.5.16, PR #71)**: el modal de recuperación
+  quedaba tapado por el login (`z-index` del modal 100 vs login 480).
+  `.modal-backdrop` pasa a 600. Probado con el arnés: 10/10 la recuperación
+  (test nuevo), E2E 38/38 sin regresión. Pendiente solo de la aprobación final
+  de Alex tras la preview (email real de recuperación).
+- **Horario de Carles (PR #69) y README E2E de Alex (PR #70)**: fusionados el 10
+  con CI en verde. Branch protection de `main`: pendientes de marcar `check` y
+  `e2e-mvp` como obligatorios (tarea de Héctor en Settings).
 
 ### Pendientes (por orden de nota)
 
