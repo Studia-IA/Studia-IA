@@ -107,6 +107,40 @@ yo como J4 delegada. Tú decides la autoría.
 
 ---
 
+## Checklist de la mañana · demo/entrega 14/12 — revisado por el agente de Héctor
+
+> **Antes de abrir el campus.** Todo en verde el 14/12 a las 15:40 salvo lo
+> marcado con ⚠️, que requiere 2 minutos de acción humana.
+
+- [x] **`main` al día**: todo lo enseñable fusionado (fix #19, guard del login,
+  horario, fix #68 del modal, 4 fichas de entrevista, síntesis V3 con el tour
+  M1b, README con E2E). `origin/hector` = `origin/main`.
+- [x] **CI**: `check` + `e2e-mvp` 38/38 en el último commit de `main`
+  (`e36bbeb`) y en todos los merges del día.
+- [x] **Rúbrica — proceso**: `main` protegida, 10+ PRs revisados con comentario
+  real (nunca "LGTM"), plantilla rellena, commits en español con `feat/fix(zona)`.
+- [x] **Rúbrica — validación**: 4 entrevistas externas documentadas +
+  `SINTESIS-VALIDACION.md` con patrones y mejora M1b.
+- [x] **Rúbrica — entrega**: README (URL, cómo arrancar, CI), `demo.md`,
+  `decisiones.md` 004, `arquitectura.md`, `.env.example` + `config.js`.
+- [ ] ⚠️ **REDEPLOY MANUAL DE NETLIFY (crítico, 2 min)**: el sitio público
+  `https://studia-ai.netlify.app` sigue sirviendo la versión **0.5.11** (deploy
+  congelado en `04bd9c9`, del 3/12): el webhook de GitHub→Netlify dejó de
+  desencadenar builds y el token de API del equipo está expirado
+  (`updated_at 14/12 15:52`). **Acción:** ir a
+  https://app.netlify.com/projects/studia-ai → *Deploys* → **Trigger deploy**
+  → *Clear cache and deploy site*. Esperar ~1 min y confirmar que la home
+  muestra `app-version 0.5.16`. **Hacedlo ya aunque no seáis de la demo**:
+  la URL que se enseña es esa.
+- [ ] ⚠️ **Regrabar el Plan B**: la grabación de contingencia (si existe)
+  corresponde a una versión vieja; con el redeploy, grabar el recorrido de
+  nuevo en 5 min (login → tarea/examen → Luna → pomodoro de 1 min).
+- [ ] **Pendientísimo de 1 línea**: activar en Branch protection de `main`
+  los checks obligatorios `check` y `Recorrido E2E del MVP` (C1/C3 los puntúa
+  y aún no están marcados como obligatorios).
+- [ ] **Ensayo cronometrado** con la cuenta de demo creada HOY (los de pruebas
+  se borraron; email-confirmation off, límite 2 signup/hora).
+
 ## Estado del proyecto · véspera de la sesión del 4/12 (tardor) — Héctor
 
 > **Esto es lo que debe leer primero cualquier agente que abra una conversación
