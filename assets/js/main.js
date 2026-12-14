@@ -599,7 +599,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.19';
+  var APP_VERSION = '0.5.20';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
@@ -1065,7 +1065,7 @@
     skipBtn.addEventListener('click', skip);
 
     root.appendChild(U.h('div.onboarding__box', [
-      U.h('img', { src: 'assets/img/favicon.svg', alt: '', width: '44', height: '44' }),
+      U.h('img', { src: 'assets/img/favicon.png?v=0.5.20', alt: '', width: '44', height: '44' }),
       U.h('p.onboarding__eyebrow', 'Bienvenido a Studia-IA'),
       stepTitle,
       stepBody,
