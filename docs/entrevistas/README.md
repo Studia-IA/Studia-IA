@@ -178,14 +178,16 @@ contacto ni otros identificadores.
 
 | Código | Estado | Perfil no identificativo | Fecha | Responsable de registro |
 |---|---|---|---|---|
+| ATG | Realizada | 16 · 1º grado medio · ordenador | 13/12/2026 | Carles |
 | C01 | Pendiente de cita | — | — | Joan |
-| C02 | Pendiente de cita | — | — | Carles |
 | C03 | Pendiente de cita | — | — | Héctor |
 | C04 | Pendiente de cita | — | — | Alex |
 
+Ficha de la sesión realizada: [`entrevista-Carles-pendiente-cita.md`](entrevista-Carles-pendiente-cita.md) (PR #77).
+
 ## Estado de validación
 
-- Entrevistas realizadas: **ninguna registrada todavía**.
+- Entrevistas realizadas: **1 de 4** (ATG, Carles, 13/12; ver ficha).
 - Hallazgos/resultados: **pendientes de obtener en sesiones reales**.
 - Próximo paso: **cada miembro del equipo (Joan, Carles, Héctor, Alex) hace una
   entrevista este finde 12-13 dic** con su ficha
