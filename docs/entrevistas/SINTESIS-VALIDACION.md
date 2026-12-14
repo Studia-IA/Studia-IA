@@ -1,6 +1,6 @@
 # Síntesis de validación · Studia-IA v0.1
 
-**Fecha:** 14/12/2026 (v3) · **Preparado para:** Issue #46 (V2/V3)
+**Fecha:** 14/12/2026 (v4: + tour guiado interactivo M1b) · **Preparado para:** Issue #46 (V2/V3)
 **Fichas fuente:** [`entrevista-Carles-pendiente-cita.md`](entrevista-Carles-pendiente-cita.md) (ATG, 13/12) · [`entrevista-Alex-pendiente-cita.md`](entrevista-Alex-pendiente-cita.md) (C04, 13/12) · [`entrevista-Hector-pendiente-cita.md`](entrevista-Hector-pendiente-cita.md) (sesión real del 13/12; campos vacíos = preguntas sin respuesta del entrevistado) · [`entrevista-Joan-pendiente-cita.md`](entrevista-Joan-pendiente-cita.md) (sesión real del 13/12, PR #73; campos vacíos = sin registrar)
 
 > **Estado de la muestra:** 4 sesiones externas **reales** (ATG, C04, ficha
@@ -149,6 +149,7 @@ y con efecto directo en la primera impresión.
 | ID | Mejora | Coste | Origen |
 |---|---|---|---|
 | **M1** | **Guía de primera sesión** (onboarding de 3 pasos: qué es el panel, para qué sirve Luna, cómo lanzar un pomodoro), visible al entrar por primera vez y reabrible desde Ajustes. La pide literalmente Joan: «una guía al principio que te explique cómo va todo» | **Bajo** | E7 (Joan) + C04 («aprender a usarla difícil») |
+| **M1b** | **Tour guiado interactivo al primer acceso (spotlight con flecha y cuadro)**: al entrar por primera vez, la web se recorre paso a paso con una **flecha que señala la función** y un **cuadro junto a ella que explica para qué sirve** (panel → Luna → crear tarea → Estudio/pomodoro → Progreso). Avanza con un botón «Siguiente» y se puede saltar; se reabre desde Ajustes. **Además, Luna debe ser capaz de explicarlo**: si el usuario pregunta «cómo funciona esto» o «qué hace X», Luna responde con la explicación de la función (concreta y con ejemplo, siguiendo L3). Convierte la guía estática en diálogo: el usuario pregunta, Luna enseña. | Medio | Propuesta del equipo (Héctor) tras la V2: refuerza M1 (arranque guiado, 2/4) y L3 (explicar con ejemplos); encaja con que 3/4 vayan directos a Luna |
 | M2 | **Compactar la vista móvil** del panel y del recorrido (360 px, como exige AGENTS.md): menos scroll, acciones principales a la vista | Medio | E6 (C04) |
 | M3 | **Tooltip/etiquetas directas en las vistas** (qué hace cada botón), para el segundo arranque | Bajo | Joan («explicación de qué sirve cada cosa») |
 
@@ -183,8 +184,9 @@ y con efecto directo en la primera impresión.
    el panel con una frase de contexto (lección de Joan).
 2. **Sprint post-14:** abrir issues por separado (como propuso la ficha H):
    **L1+L3** (prompt de Luna, bajo coste, mayor impacto), **L2** (contexto),
-   **M1** (guía primera sesión), **T1** (error del examen). M2 y L5 a
-   continuación. Las 4 señales apuntan a Luna; 2/4 al arranque guiado.
+   **M1+M1b** (guía de primera sesión + tour interactivo con flechas y cuadro
+   explicativo; Luna explica también el propio tour), **T1** (error del examen).
+   M2 y L5 a continuación. Las 4 señales apuntan a Luna; 2/4 al arranque guiado.
 3. **Negocio:** no fijar 4,99 € todavía (señal dividida): probar 2,99-4 € o
    créditos (P2) y valorar música como Premium (P1) antes de activar cobros.
 4. **V3 (Alex):** usar esta síntesis para el README v2, declarando muestra (4,
@@ -198,7 +200,7 @@ y con efecto directo en la primera impresión.
 | **Luna usada por todos y criticada por los 4** (contexto / ejemplos / tono) | 4/4 | 🔴 bloqueo de confianza (2) |
 | El usuario nuevo **va directo a Luna** y la reutilizaría | 3/4 | — (positivo: valida el diferencial) |
 | **Pasos 2-4 del recorrido sin ayuda** (crear, Luna, pomodoro) | 4/4 | — (positivo: la demo es segura) |
-| **Arranque en frío lioso sin guía** (necesitó explicación o pidió guía) | 2/4 (1 con 3/5 facilidad) | 🔴 fricción de entrada |
+| **Arranque en frío lioso sin guía** (necesitó explicación o pidió guía) | 2/4 (1 con 3/5 facilidad) | 🔴 fricción de entrada → ver **M1b** (tour interactivo) |
 | Crítica de **diseño/compactación móvil** | 1/4 (la usuaria móvil) | fricción + riesgo abandono |
 | Valor percibido = **todo integrado en una app** (no cambiar de herramienta) | 2/4 | — (positivo) |
 | **Precio 4,99 € no validado** (2 no / 1 sí a 4 € / 1 depende, hasta 5 €) | 4/4 respondieron | comercial |
