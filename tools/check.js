@@ -55,6 +55,25 @@ pages.forEach(function (page) {
   }
 });
 
+/* 2b. Assets referenciados desde JS y CSS (url(...) y src:... ) */
+function assetInText(text) {
+  var re = /assets\/img\/[a-zA-Z0-9_.-]+/g;
+  var out = [];
+  var m;
+  while ((m = re.exec(text))) out.push(m[0]);
+  return out;
+}
+var cssFiles = ['base.css', 'layout.css', 'components.css', 'views.css'].map(function (f) { return 'assets/css/' + f; }).filter(exists);
+var allAssets = scripts.concat(cssFiles);
+allAssets.forEach(function (file) {
+  if (file.indexOf('tools/') === 0) return; /* el propio check.js puede mencionar rutas */
+  var txt = read(file);
+  assetInText(txt).forEach(function (ref) {
+    var clean = ref.split('?')[0].split('#')[0];
+    if (!exists(clean)) warn(file + ' referencia un asset que no existe: ' + clean);
+  });
+});
+
 /* 3. Una sola versión de caché (?v=) en todo */
 var versions = {};
 assetRefs.forEach(function (r) {

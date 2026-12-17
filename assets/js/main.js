@@ -599,7 +599,7 @@
   /* ---------------- Diagnóstico ----------------
      Cualquier error no controlado se guarda aquí para poder copiarlo y
      reportarlo. Es la forma más rápida de saber qué falla en otro equipo. */
-  var APP_VERSION = '0.5.15';
+  var APP_VERSION = '0.5.21';
   var recentErrors = [];
 
   function captureError(kind, message, detail) {
@@ -863,9 +863,18 @@
 
     setMode('in');
 
+    var leftPanel = U.h('div.login-screen__pitch', [
+      U.h('div.login-screen__brand', [
+        U.h('img', { src: 'assets/img/logo-vertical.png?v=0.5.21', alt: '', width: '44', height: '44' }),
+        U.h('strong', 'Studia-IA')
+      ]),
+      U.h('p', 'Organiza tu futuro académico'),
+      U.h('p', 'Tareas, calendario y estudio se unen para ayudarte a avanzar. Cuenta con Luna para planificar el siguiente paso.')
+    ]);
+
+    root.appendChild(leftPanel);
     root.appendChild(U.h('div.login-screen__box', [
-      U.h('img', { src: 'assets/img/favicon.svg', alt: '', width: '52', height: '52' }),
-      U.h('h1.login-screen__title', 'Studia-IA'),
+      U.h('img.login-screen__logo', { src: 'assets/img/logo-horizontal.png?v=0.5.21', alt: 'Studia-IA', width: '224', height: '96' }),
       U.h('p.login-screen__sub', 'Organiza tu curso: tareas, horario, pomodoro y Luna.'),
       form,
       U.h('button.btn.btn--link', { type: 'button', onclick: showForgotPassword }, '¿Has olvidado tu contraseña?')
@@ -1066,7 +1075,7 @@
     skipBtn.addEventListener('click', skip);
 
     root.appendChild(U.h('div.onboarding__box', [
-      U.h('img', { src: 'assets/img/favicon.svg', alt: '', width: '44', height: '44' }),
+      U.h('img', { src: 'assets/img/logo-vertical.png?v=0.5.21', alt: '', width: '44', height: '44' }),
       U.h('p.onboarding__eyebrow', 'Bienvenido a Studia-IA'),
       stepTitle,
       stepBody,

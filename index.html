@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#6d28d9" />
-  <meta name="app-version" content="0.5.15" />
+  <meta name="app-version" content="0.5.21" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
   <title>Studia-IA · Tu espacio de estudio</title>
   <meta name="description" content="Studia-IA: organiza tus asignaturas, planifica tu estudio y mantén la racha." />
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/base.css?v=0.5.15" />
-  <link rel="stylesheet" href="assets/css/layout.css?v=0.5.15" />
-  <link rel="stylesheet" href="assets/css/components.css?v=0.5.15" />
-  <link rel="stylesheet" href="assets/css/views.css?v=0.5.15" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=0.5.21" />
+  <link rel="alternate icon" type="image/png" href="assets/img/favicon.png?v=0.5.21" />
+  <link rel="stylesheet" href="assets/css/base.css?v=0.5.21" />
+  <link rel="stylesheet" href="assets/css/layout.css?v=0.5.21" />
+  <link rel="stylesheet" href="assets/css/components.css?v=0.5.21" />
+  <link rel="stylesheet" href="assets/css/views.css?v=0.5.21" />
 </head>
 <body>
   <button class="skip-link" type="button" id="skipToMain">Saltar al contenido</button>
@@ -22,7 +23,7 @@
   <!-- ===== Pantalla de carga (solo si el arranque tarda) ===== -->
   <div id="bootScreen" class="boot-screen" hidden aria-live="polite" aria-busy="true">
     <div class="boot-screen__card">
-      <img src="assets/img/favicon.svg" alt="" width="44" height="44" />
+      <img src="assets/img/logo-vertical.png?v=0.5.21" alt="" width="44" height="44" class="boot-screen__logo" />
       <strong>Studia-IA</strong>
       <div class="boot-screen__bar"><i></i></div>
       <p class="tiny soft">Cargando tus datos…</p>
@@ -85,7 +86,7 @@
     <!-- ===== Barra lateral ===== -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar__brand">
-        <div class="brand__mark" aria-hidden="true">S<span class="brand__dot">.</span></div>
+        <img class="brand__mark" src="assets/img/logo-vertical.png?v=0.5.21" alt="" width="40" height="40" />
         <div class="brand__text">
           <strong>Studia<span>-IA</span></strong>
           <small id="brandPlan">Estudio inteligente</small>
@@ -223,30 +224,30 @@
     window.dispatchEvent(new Event('studia:supabase'));
   </script>
 
-  <script src="assets/js/core/utils.js?v=0.5.15"></script>
-  <script src="assets/js/core/ui.js?v=0.5.15"></script>
-  <script src="assets/js/core/config.js?v=0.5.15"></script>
-  <script src="assets/js/core/auth.js?v=0.5.15"></script>
-  <script src="assets/js/core/db.js?v=0.5.15"></script>
-  <script src="assets/js/core/store.js?v=0.5.15"></script>
-  <script src="assets/js/core/router.js?v=0.5.15"></script>
+  <script src="assets/js/core/utils.js?v=0.5.21"></script>
+  <script src="assets/js/core/ui.js?v=0.5.21"></script>
+  <script src="assets/js/core/config.js?v=0.5.21"></script>
+  <script src="assets/js/core/auth.js?v=0.5.21"></script>
+  <script src="assets/js/core/db.js?v=0.5.21"></script>
+  <script src="assets/js/core/store.js?v=0.5.21"></script>
+  <script src="assets/js/core/router.js?v=0.5.21"></script>
   <!-- ===== Datos ===== -->
-  <script src="assets/js/data/holidays.js?v=0.5.15"></script>
-  <script src="assets/js/data/rewards.js?v=0.5.15"></script>
-  <script src="assets/js/data/seed.js?v=0.5.15"></script>
+  <script src="assets/js/data/holidays.js?v=0.5.21"></script>
+  <script src="assets/js/data/rewards.js?v=0.5.21"></script>
+  <script src="assets/js/data/seed.js?v=0.5.21"></script>
   <!-- ===== Módulos ===== -->
-  <script src="assets/js/modules/dashboard.js?v=0.5.15"></script>
-  <script src="assets/js/modules/calendar.js?v=0.5.15"></script>
-  <script src="assets/js/modules/schedule.js?v=0.5.15"></script>
-  <script src="assets/js/modules/study.js?v=0.5.15"></script>
-  <script src="assets/js/modules/progress.js?v=0.5.15"></script>
-  <script src="assets/js/modules/subjects.js?v=0.5.15"></script>
-  <script src="assets/js/modules/tasks.js?v=0.5.15"></script>
-  <script src="assets/js/modules/ai.js?v=0.5.15"></script>
-  <script src="assets/js/modules/social.js?v=0.5.15"></script>
-  <script src="assets/js/modules/premium.js?v=0.5.15"></script>
+  <script src="assets/js/modules/dashboard.js?v=0.5.21"></script>
+  <script src="assets/js/modules/calendar.js?v=0.5.21"></script>
+  <script src="assets/js/modules/schedule.js?v=0.5.21"></script>
+  <script src="assets/js/modules/study.js?v=0.5.21"></script>
+  <script src="assets/js/modules/progress.js?v=0.5.21"></script>
+  <script src="assets/js/modules/subjects.js?v=0.5.21"></script>
+  <script src="assets/js/modules/tasks.js?v=0.5.21"></script>
+  <script src="assets/js/modules/ai.js?v=0.5.21"></script>
+  <script src="assets/js/modules/social.js?v=0.5.21"></script>
+  <script src="assets/js/modules/premium.js?v=0.5.21"></script>
   <!-- ===== Arranque ===== -->
-  <script src="assets/js/main.js?v=0.5.15"></script>
-  <script src="tools/cargar-datos-juan.js?v=0.5.15"></script>
+  <script src="assets/js/main.js?v=0.5.21"></script>
+  <script src="tools/cargar-datos-juan.js?v=0.5.21"></script>
 </body>
 </html>

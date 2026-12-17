@@ -164,8 +164,8 @@ Cuando el agente abra el repo, **leed esta sección entera antes de nada**:
 ## 6) Publicación
 
 - **Repositorio:** `https://github.com/Studia-IA/Studia-IA`
-- **URL de producción (la que se enseña el 14):** `https://studia-ia.netlify.app`
-- **Enlaces Netlify:** `https://app.netlify.com/projects/studia-ia` (acceso: equipo).
+- **URL de producción (la que se enseña el 14):** <https://studia-ai.netlify.app> ([versión comprobada](../README.md#aplicación-pública)).
+- **Panel de Netlify:** <https://app.netlify.com/projects/studia-ai> (acceso: equipo).
 - **Supabase:** `https://supabase.com/dashboard/project/naiedtswuyrlcxorztlo` (RLS + Edge Functions + Secrets).
 
 > **Nota:** compraremos dominio propio (`studia-ia.com` en **Cloudflare Registrar**, ~9 €) en la semana del 7-11 si da tiempo. **Netlify se queda** (es quien nos da la URL HTTPS + publicar al fusionar).
